@@ -352,6 +352,19 @@ h2 {
   margin-bottom: 16px;
 }
 
+.toolbar-select {
+  height: 34px;
+  padding: 0 10px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  font-family: inherit;
+  cursor: pointer;
+}
+
 .filter-group {
   display: inline-flex;
   background: var(--bg);

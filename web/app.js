@@ -21,6 +21,7 @@
   const tbody = document.getElementById("asset-tbody");
   const tableView = document.getElementById("table-view");
   const mapView = document.getElementById("map-view");
+  const countrySelect = document.getElementById("country-select");
   const metricsEl = document.getElementById("explorer-metrics");
   const registryMetaEl = document.getElementById("registry-meta");
   const detailBar = document.getElementById("detail-bar");
@@ -51,9 +52,9 @@
     return ASSETS.filter((item) => {
       if (state.country !== "ALL" && item.country !== state.country) return false;
       if (state.tech !== "ALL" && item.tech !== state.tech) return false;
-      if (state.expiry === "EXPIRED" && item.expiry > 2025) return false;
-      if (state.expiry === "2026-2027" && (item.expiry < 2026 || item.expiry > 2027)) return false;
-      if (state.expiry === "2028-2030" && (item.expiry < 2028 || item.expiry > 2030)) return false;
+      if (state.expiry === "EXPIRED" && (!item.expiry || item.expiry > 2025)) return false;
+      if (state.expiry === "2026-2027" && (!item.expiry || item.expiry < 2026 || item.expiry > 2027)) return false;
+      if (state.expiry === "2028-2030" && (!item.expiry || item.expiry < 2028 || item.expiry > 2030)) return false;
       if (q) {
         const hay = `${item.name} ${item.operator} ${item.region} ${item.dso} ${item.id}`.toLowerCase();
         if (!hay.includes(q)) return false;
@@ -112,8 +113,10 @@
     const visible = rows.slice(0, state.limit);
     tbody.innerHTML = visible
       .map((item) => {
-        const expired = item.expiry <= 2025;
-        const statusLabel = expired ? "Post-subsidy" : `Expires ${item.expiry}`;
+        const expired = Boolean(item.expiry && item.expiry <= 2025);
+        const statusLabel = !item.expiry ? "Active grid" : expired ? "Post-subsidy" : `Expires ${item.expiry}`;
+        const builtLabel = item.built ? String(item.built) : "—";
+        const expLabel = item.expiry ? String(item.expiry) : "—";
         const selected = item.id === state.selectedId ? "is-selected" : "";
         return `
           <tr data-id="${esc(item.id)}" class="${selected}">
@@ -124,8 +127,8 @@
             <td><span class="country-code">${esc(item.country)}</span></td>
             <td>${esc(item.tech)}</td>
             <td class="num mono">${Number(item.mw).toFixed(1)} MW</td>
-            <td class="num mono">${esc(item.built)}</td>
-            <td class="num mono">${esc(item.expiry)}</td>
+            <td class="num mono">${esc(builtLabel)}</td>
+            <td class="num mono">${esc(expLabel)}</td>
             <td><span class="status-text ${expired ? "is-expired" : ""}">${esc(statusLabel)}</span></td>
           </tr>
         `;
@@ -154,9 +157,10 @@
     const container = document.getElementById("asset-map");
     if (!container) return;
     mapInstance = L.map(container, {
-      center: [49.2, 6.2],
-      zoom: 5,
+      center: [49.0, 9.5],
+      zoom: 4,
       scrollWheelZoom: false,
+      preferCanvas: true,
     });
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
       attribution: "&copy; OpenStreetMap contributors",
@@ -187,8 +191,8 @@
 
       marker.bindPopup(`
         <div class="map-pop-title">${esc(item.name)}</div>
-        <div class="map-pop-meta">${esc(item.region)} · ${esc(item.dso)}</div>
-        <div class="map-pop-mono">${Number(item.mw).toFixed(1)} MW ${esc(item.tech)} · Built ${esc(item.built)} · End ${esc(item.expiry)}</div>
+        <div class="map-pop-meta">${esc(item.country)} · ${esc(item.region)} · ${esc(item.dso)}</div>
+        <div class="map-pop-mono">${Number(item.mw).toFixed(1)} MW ${esc(item.tech)}${item.built ? ` · Built ${esc(item.built)}` : ""}${item.expiry ? ` · End ${esc(item.expiry)}` : ""}</div>
       `);
 
       marker.on("click", () => {
@@ -287,6 +291,15 @@
         ? `Loaded from registry: ${customLabel}${frNote}`
         : `${mw.toFixed(1)} MW ${tech} in ${p.label} (${term}-yr ${structure === "pap" ? "Pay-as-Produced" : "Baseload"})${frNote}${syncTag}`;
     }
+  }
+
+  if (countrySelect) {
+    countrySelect.addEventListener("change", () => {
+      state.country = countrySelect.value;
+      state.limit = PAGE_STEP;
+      state.selectedId = null;
+      render();
+    });
   }
 
   document.querySelectorAll(".filter-btn").forEach((btn) => {
@@ -422,10 +435,26 @@
       MARKETS = marketsData.markets || {};
       FETCHED_AT = assetsData.fetchedAt || marketsData.fetchedAt || "";
 
+      if (countrySelect && ASSETS.length) {
+        const COUNTRY_NAMES = {
+          DE: "Germany", FR: "France", ES: "Spain", IT: "Italy", PT: "Portugal",
+          CZ: "Czechia", PL: "Poland", NL: "Netherlands", GR: "Greece", RO: "Romania",
+          IE: "Ireland", DK: "Denmark", BG: "Bulgaria", BE: "Belgium", EE: "Estonia",
+          FI: "Finland", SE: "Sweden", HU: "Hungary", AT: "Austria", SK: "Slovakia",
+        };
+        const counts = {};
+        ASSETS.forEach((a) => { counts[a.country] = (counts[a.country] || 0) + 1; });
+        const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+        countrySelect.innerHTML =
+          `<option value="ALL">All EU (${sorted.length} countries · ${ASSETS.length})</option>` +
+          sorted
+            .map(([code, n]) => `<option value="${code}">${code} — ${COUNTRY_NAMES[code] || code} (${n})</option>`)
+            .join("");
+      }
+
       if (registryMetaEl && FETCHED_AT) {
-        const deCount = (assetsData.sources || []).find((s) => s.code === "DE")?.count ?? 0;
-        const frCount = (assetsData.sources || []).find((s) => s.code === "FR")?.count ?? 0;
-        registryMetaEl.textContent = `Live official data: ${deCount} DE (MaStR) + ${frCount} FR (ODRE) plants · Synced ${FETCHED_AT.slice(0, 10)}. Click any row for grid details.`;
+        const numCountries = (assetsData.countries || []).length || 20;
+        registryMetaEl.textContent = `Live Pan-EU data: ${ASSETS.length.toLocaleString("en-US")} plants across ${numCountries} EU countries (MaStR, ODRE, WRI GPPD) · Synced ${FETCHED_AT.slice(0, 10)}.`;
       }
 
       render();

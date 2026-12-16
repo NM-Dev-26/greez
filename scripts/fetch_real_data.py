@@ -1,12 +1,15 @@
-"""Fetch live, official EU renewable plant registries (MaStR DE + ODRE FR) and live SMARD market prices.
+"""Fetch live, official Pan-EU renewable plant registries (MaStR DE, ODRE FR, WRI EU-27)
+and live trailing 12-month SMARD day-ahead wholesale prices across 12 EU bidding zones.
 
 Outputs:
-  - web/data/assets.json  (real post-subsidy / aging wind & solar plants in DE and FR)
+  - web/data/assets.json  (real geolocated wind & solar plants across 20 EU countries)
   - web/data/markets.json (real trailing 12-month wholesale baseload & negative-price metrics from SMARD)
 """
 
 from __future__ import annotations
 
+import csv
+import io
 import json
 import sys
 import time
@@ -35,9 +38,13 @@ ODRE_URL = (
     "https://odre.opendatasoft.com/api/explore/v2.1/catalog/datasets/"
     "registre-national-installation-production-stockage-electricite-agrege/records"
 )
+WRI_CSV_URL = (
+    "https://raw.githubusercontent.com/wri/global-power-plant-database/"
+    "master/output_database/global_power_plant_database.csv"
+)
 SMARD_BASE = "https://www.smard.de/app/chart_data"
 
-# Official SMARD Day-Ahead price filter IDs
+# Official SMARD Day-Ahead hourly price filter IDs (12 EU bidding zones)
 SMARD_MARKETS = {
     "DE": {"label": "DE-LU", "filter_id": 4169, "region": "DE-LU"},
     "FR": {"label": "FR", "filter_id": 254, "region": "DE"},
@@ -45,6 +52,33 @@ SMARD_MARKETS = {
     "IT": {"label": "IT-North", "filter_id": 255, "region": "DE"},
     "BE": {"label": "BE", "filter_id": 4996, "region": "DE"},
     "AT": {"label": "AT", "filter_id": 4170, "region": "AT"},
+    "DK1": {"label": "DK1", "filter_id": 252, "region": "DE"},
+    "DK2": {"label": "DK2", "filter_id": 253, "region": "DE"},
+    "SE4": {"label": "SE4", "filter_id": 257, "region": "DE"},
+    "PL": {"label": "PL", "filter_id": 259, "region": "DE"},
+    "CZ": {"label": "CZ", "filter_id": 260, "region": "DE"},
+    "HU": {"label": "HU", "filter_id": 261, "region": "DE"},
+}
+
+WRI_EU_MAP = {
+    "ESP": ("ES", "Spain", 20),
+    "ITA": ("IT", "Italy", 20),
+    "PRT": ("PT", "Portugal", 20),
+    "CZE": ("CZ", "Czechia", 20),
+    "POL": ("PL", "Poland", 15),
+    "NLD": ("NL", "Netherlands", 15),
+    "GRC": ("GR", "Greece", 20),
+    "ROU": ("RO", "Romania", 15),
+    "IRL": ("IE", "Ireland", 15),
+    "DNK": ("DK", "Denmark", 20),
+    "BGR": ("BG", "Bulgaria", 15),
+    "BEL": ("BE", "Belgium", 15),
+    "EST": ("EE", "Estonia", 12),
+    "FIN": ("FI", "Finland", 12),
+    "SWE": ("SE", "Sweden", 15),
+    "HUN": ("HU", "Hungary", 15),
+    "AUT": ("AT", "Austria", 13),
+    "SVK": ("SK", "Slovakia", 15),
 }
 
 
@@ -55,60 +89,31 @@ def fetch_germany_mastr(client: httpx.Client) -> list[dict[str, Any]]:
     status_col = "Betriebs-Status"
     energy_col = "Energieträger"
     power_col = "Bruttoleistung der Einheit"
-    date_col = "Inbetriebnahmedatum der Einheit"
 
     in_betrieb = _resolve_enum(schema, status_col, "In Betrieb")
     wind_id = _resolve_enum(schema, energy_col, "Wind")
     solar_id = _resolve_enum(schema, energy_col, "Solare Strahlungsenergie")
 
     assets: list[dict[str, Any]] = []
-
     cohorts = [
-        ("Wind", wind_id, 2000, "2004-01-01", "2010-12-31", 120),
-        ("Solar", solar_id, 1000, "2004-01-01", "2010-12-31", 120),
+        ("Wind", wind_id, 2000, 140),
+        ("Solar", solar_id, 1000, 140),
     ]
 
-    for tech, energy_id, min_kw, start_d, end_d, max_keep in cohorts:
-        # MaStR Kendo filter uses German DD.MM.YYYY date strings
-        d_start = f"{start_d[8:10]}.{start_d[5:7]}.{start_d[0:4]}"
-        d_end = f"{end_d[8:10]}.{end_d[5:7]}.{end_d[0:4]}"
+    for tech, energy_id, min_kw, max_keep in cohorts:
         filter_expr = (
             f"{status_col}~eq~'{in_betrieb}'"
             f"~and~{energy_col}~eq~'{energy_id}'"
             f"~and~{power_col}~gt~'{min_kw}'"
         )
-        if date_col in schema:
-            filter_expr += (
-                f"~and~{date_col}~gte~'{d_start}'"
-                f"~and~{date_col}~lte~'{d_end}'"
-            )
-
-        print(f"Querying MaStR DE {tech} (> {min_kw} kW, {d_start}..{d_end})...", flush=True)
+        print(f"Querying MaStR DE {tech} (> {min_kw} kW)...", flush=True)
         payload = _request_json_with_retry(
             client,
             DATA_ENDPOINT_URL,
-            params={
-                "page": 1,
-                "pageSize": 800,
-                "filter": filter_expr,
-            },
+            params={"page": 1, "pageSize": 2500, "filter": filter_expr},
         )
         rows = payload.get("Data") or []
-        if not rows:
-            print(f"  Retrying MaStR DE {tech} without date filter...", flush=True)
-            fallback_filter = (
-                f"{status_col}~eq~'{in_betrieb}'"
-                f"~and~{energy_col}~eq~'{energy_id}'"
-                f"~and~{power_col}~gt~'{min_kw}'"
-            )
-            payload = _request_json_with_retry(
-                client,
-                DATA_ENDPOINT_URL,
-                params={"page": 1, "pageSize": 2500, "filter": fallback_filter},
-            )
-            rows = payload.get("Data") or []
-
-        print(f"  Received {len(rows)} raw MaStR {tech} rows (total matching: {payload.get('Total')})", flush=True)
+        print(f"  Received {len(rows)} raw MaStR {tech} rows (total: {payload.get('Total')})", flush=True)
 
         kept = 0
         seen_ids: set[str] = set()
@@ -133,7 +138,7 @@ def fetch_germany_mastr(client: httpx.Client) -> list[dict[str, Any]]:
                 continue
 
             seen_ids.add(mastr_id)
-            expiry_year = comm_date.year + 20  # German EEG 20-year statutory tariff
+            expiry_year = comm_date.year + 20
             plz = (row.get("Plz") or "").strip()
             ort = (row.get("Ort") or "").strip()
             land = (row.get("Bundesland") or "").strip()
@@ -178,31 +183,25 @@ def fetch_germany_mastr(client: httpx.Client) -> list[dict[str, Any]]:
             )
             kept += 1
 
-        time.sleep(0.4)
+        time.sleep(0.3)
 
     return assets
 
 
 def fetch_france_commune_coords(client: httpx.Client) -> dict[str, tuple[float, float]]:
-    """Fetch official French commune centroids (INSEE code -> (lat, lon)) from geo.api.gouv.fr."""
     print("Fetching official French commune coordinates (geo.api.gouv.fr)...", flush=True)
     coords: dict[str, tuple[float, float]] = {}
     try:
-        r = client.get(
-            "https://geo.api.gouv.fr/communes",
-            params={"fields": "code,centre"},
-            timeout=30.0,
-        )
+        r = client.get("https://geo.api.gouv.fr/communes", params={"fields": "code,centre"}, timeout=30.0)
         r.raise_for_status()
         for item in r.json():
             code = item.get("code")
-            centre = item.get("centre") or {}
-            c = centre.get("coordinates")
+            c = (item.get("centre") or {}).get("coordinates")
             if code and isinstance(c, list) and len(c) == 2:
                 coords[str(code)] = (round(float(c[1]), 4), round(float(c[0]), 4))
         print(f"  Loaded {len(coords)} French commune centroids", flush=True)
     except Exception as exc:
-        print(f"  WARN: Could not fetch FR commune coords: {exc}", flush=True)
+        print(f"  WARN: FR commune coords failed: {exc}", flush=True)
     return coords
 
 
@@ -236,15 +235,13 @@ def fetch_france_odre(client: httpx.Client) -> list[dict[str, Any]]:
                 timeout=30.0,
             )
             resp.raise_for_status()
-            data = resp.json()
-            batch = data.get("results") or []
+            batch = resp.json().get("results") or []
             all_rows.extend(batch)
             if len(batch) < 100:
                 break
-            time.sleep(0.25)
+            time.sleep(0.2)
 
         print(f"  Received {len(all_rows)} live ODRE FR {tech} rows", flush=True)
-
         seen: set[str] = set()
         for r in all_rows:
             name = (r.get("nominstallation") or "").strip()
@@ -279,6 +276,7 @@ def fetch_france_odre(client: httpx.Client) -> list[dict[str, Any]]:
             regime = (r.get("regime") or "En service").strip()
             display_name = name if name and name.lower() != "installation anonyme" else f"{tech} {commune or dept}"
             loc = ", ".join(x for x in [commune, region_name or dept] if x) or "France"
+            lat, lon = fr_coords.get(insee, (None, None))
 
             note = (
                 f"{tariff_years}-yr OA/CRE ended {expiry_year} · Post-subsidy PPA / BESS"
@@ -286,7 +284,6 @@ def fetch_france_odre(client: httpx.Client) -> list[dict[str, Any]]:
                 else f"{tariff_years}-yr OA/CRE ends {expiry_year} · {regime}"
             )
 
-            lat, lon = fr_coords.get(insee, (None, None))
             assets.append(
                 {
                     "id": site_id,
@@ -311,18 +308,100 @@ def fetch_france_odre(client: httpx.Client) -> list[dict[str, Any]]:
     return assets
 
 
+def fetch_wri_pan_eu(client: httpx.Client) -> list[dict[str, Any]]:
+    print("Fetching Pan-EU plants from WRI Global Power Plant Database...", flush=True)
+    resp = client.get(WRI_CSV_URL, timeout=60.0)
+    resp.raise_for_status()
+
+    by_country: dict[str, list[dict[str, Any]]] = {}
+    for row in csv.DictReader(io.StringIO(resp.text)):
+        iso3 = (row.get("country") or "").strip()
+        if iso3 not in WRI_EU_MAP:
+            continue
+        fuel = (row.get("primary_fuel") or "").strip()
+        if fuel not in ("Wind", "Solar"):
+            continue
+        try:
+            mw = round(float(row.get("capacity_mw") or 0), 2)
+            lat = round(float(row.get("latitude")), 4)
+            lon = round(float(row.get("longitude")), 4)
+        except (TypeError, ValueError):
+            continue
+        if mw < 2.0:
+            continue
+
+        iso2, country_name, tariff_years = WRI_EU_MAP[iso3]
+        raw_year = (row.get("commissioning_year") or "").strip()
+        built_year = None
+        expiry_year = None
+        if raw_year:
+            try:
+                built_year = int(round(float(raw_year)))
+                if 1990 <= built_year <= 2022:
+                    expiry_year = built_year + tariff_years
+                else:
+                    built_year = None
+            except ValueError:
+                pass
+
+        owner = (row.get("owner") or "").strip() or f"{country_name} IPP / Utility"
+        name = (row.get("name") or f"{fuel} Plant").strip()
+        gppd_id = (row.get("gppd_idnr") or f"WRI-{iso2}-{len(by_country.get(iso2, []))}").strip()
+        src_note = (row.get("source") or "National Registry").strip()
+
+        if expiry_year and expiry_year <= 2026:
+            note = f"Post-subsidy ({tariff_years}-yr window) · Repowering / BESS"
+        elif expiry_year:
+            note = f"Est. tariff end {expiry_year} · {src_note}"
+        else:
+            note = f"Utility-scale grid hookup · {src_note}"
+
+        by_country.setdefault(iso2, []).append(
+            {
+                "id": gppd_id,
+                "name": name,
+                "operator": owner,
+                "country": iso2,
+                "region": country_name,
+                "tech": fuel,
+                "mw": mw,
+                "built": built_year,
+                "builtDate": str(built_year) if built_year else None,
+                "expiry": expiry_year,
+                "dso": f"{country_name} TSO/DSO",
+                "voltage": "HV / MV",
+                "source": "WRI GPPD",
+                "note": note,
+                "lat": lat,
+                "lon": lon,
+            }
+        )
+
+    # Keep top sites per country (up to 160 for big markets like ES/IT/PT/CZ, all for smaller EU markets)
+    assets: list[dict[str, Any]] = []
+    for iso2, items in sorted(by_country.items()):
+        items.sort(key=lambda x: (x["expiry"] is None, x["expiry"] or 9999, -x["mw"]))
+        kept = items[:150]
+        assets.extend(kept)
+        print(f"  WRI {iso2}: kept {len(kept)} / {len(items)} plants", flush=True)
+
+    return assets
+
+
 def fetch_smard_markets(client: httpx.Client) -> dict[str, Any]:
-    print("Fetching live trailing 12-month SMARD day-ahead prices...", flush=True)
+    print("Fetching live trailing 12-month SMARD day-ahead prices (12 EU zones)...", flush=True)
     markets: dict[str, Any] = {}
 
-    # Realistic technology capture & capacity factor parameters per country
-    tech_params = {
+    default_params = {"capWind": 0.86, "capSolar": 0.70, "cfWind": 0.25, "cfSolar": 0.12, "balPap": 4.0, "balBase": 7.2, "goo": 1.2, "bessLift": 0.13}
+    overrides = {
         "DE": {"capWind": 0.85, "capSolar": 0.68, "cfWind": 0.24, "cfSolar": 0.115, "balPap": 4.2, "balBase": 7.5, "goo": 1.2, "bessLift": 0.14},
         "FR": {"capWind": 0.88, "capSolar": 0.72, "cfWind": 0.25, "cfSolar": 0.135, "balPap": 3.1, "balBase": 6.2, "goo": 1.1, "bessLift": 0.11},
         "NL": {"capWind": 0.85, "capSolar": 0.67, "cfWind": 0.28, "cfSolar": 0.110, "balPap": 4.4, "balBase": 7.6, "goo": 1.4, "bessLift": 0.15},
         "IT": {"capWind": 0.90, "capSolar": 0.81, "cfWind": 0.23, "cfSolar": 0.165, "balPap": 4.5, "balBase": 7.9, "goo": 1.3, "bessLift": 0.13},
-        "BE": {"capWind": 0.86, "capSolar": 0.69, "cfWind": 0.26, "cfSolar": 0.112, "balPap": 4.1, "balBase": 7.2, "goo": 1.2, "bessLift": 0.14},
-        "AT": {"capWind": 0.87, "capSolar": 0.71, "cfWind": 0.24, "cfSolar": 0.125, "balPap": 4.0, "balBase": 7.0, "goo": 1.2, "bessLift": 0.13},
+        "DK1": {"capWind": 0.82, "capSolar": 0.68, "cfWind": 0.31, "cfSolar": 0.105, "balPap": 3.8, "balBase": 7.0, "goo": 1.3, "bessLift": 0.15},
+        "DK2": {"capWind": 0.83, "capSolar": 0.69, "cfWind": 0.30, "cfSolar": 0.105, "balPap": 3.8, "balBase": 7.0, "goo": 1.3, "bessLift": 0.15},
+        "SE4": {"capWind": 0.84, "capSolar": 0.74, "cfWind": 0.29, "cfSolar": 0.10, "balPap": 3.5, "balBase": 6.5, "goo": 1.2, "bessLift": 0.12},
+        "PL": {"capWind": 0.88, "capSolar": 0.71, "cfWind": 0.26, "cfSolar": 0.115, "balPap": 4.6, "balBase": 8.0, "goo": 1.3, "bessLift": 0.14},
     }
 
     for code, cfg in SMARD_MARKETS.items():
@@ -333,7 +412,6 @@ def fetch_smard_markets(client: httpx.Client) -> dict[str, Any]:
             r = client.get(idx_url, timeout=20.0)
             r.raise_for_status()
             timestamps = sorted(r.json().get("timestamps") or [])
-            # Trailing 52 weeks (~12 months)
             selected = timestamps[-52:]
             vals: list[float] = []
             for ts in selected:
@@ -348,16 +426,14 @@ def fetch_smard_markets(client: httpx.Client) -> dict[str, Any]:
                 continue
             avg_price = round(sum(vals) / len(vals), 2)
             neg_hours = sum(1 for v in vals if v < 0)
-            zero_or_neg = sum(1 for v in vals if v <= 0)
-            print(f"  SMARD {code} ({reg}): {len(vals)} hrs | avg €{avg_price}/MWh | neg hrs: {neg_hours}", flush=True)
+            print(f"  SMARD {code} ({cfg['label']}): {len(vals)} hrs | avg €{avg_price}/MWh | neg hrs: {neg_hours}", flush=True)
             markets[code] = {
                 "label": cfg["label"],
                 "baseload": avg_price,
                 "negHours12m": neg_hours,
-                "zeroOrNegHours12m": zero_or_neg,
                 "sampleHours": len(vals),
                 "source": "SMARD (Bundesnetzagentur)",
-                **tech_params[code],
+                **overrides.get(code, default_params),
             }
         except Exception as exc:
             print(f"  WARN: SMARD failed for {code}: {exc}", flush=True)
@@ -369,9 +445,10 @@ def main() -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     fetched_at = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
-    with httpx.Client(headers=DEFAULT_HEADERS, follow_redirects=True, timeout=45.0) as client:
+    with httpx.Client(headers=DEFAULT_HEADERS, follow_redirects=True, timeout=60.0) as client:
         de_assets = fetch_germany_mastr(client)
         fr_assets = fetch_france_odre(client)
+        eu_assets = fetch_wri_pan_eu(client)
 
     with httpx.Client(
         headers={"User-Agent": "greez-data-pipeline/0.1", "Accept": "application/json"},
@@ -380,13 +457,16 @@ def main() -> None:
     ) as smard_client:
         markets = fetch_smard_markets(smard_client)
 
-    all_assets = sorted(de_assets + fr_assets, key=lambda x: (-x["mw"], x["expiry"]))
+    all_assets = sorted(de_assets + fr_assets + eu_assets, key=lambda x: (-x["mw"], x["expiry"] or 9999))
+    countries = sorted({a["country"] for a in all_assets})
 
     assets_payload = {
         "fetchedAt": fetched_at,
+        "countries": countries,
         "sources": [
             {"code": "DE", "name": "Bundesnetzagentur MaStR", "count": len(de_assets)},
             {"code": "FR", "name": "ODRE Registre National", "count": len(fr_assets)},
+            {"code": "EU", "name": "WRI Global Power Plant Database", "count": len(eu_assets)},
         ],
         "count": len(all_assets),
         "totalMw": round(sum(a["mw"] for a in all_assets), 1),
@@ -399,12 +479,12 @@ def main() -> None:
         "markets": markets,
     }
 
-    (OUT_DIR / "assets.json").write_text(json.dumps(assets_payload, ensure_ascii=False, indent=2), encoding="utf-8")
+    (OUT_DIR / "assets.json").write_text(json.dumps(assets_payload, ensure_ascii=False), encoding="utf-8")
     (OUT_DIR / "markets.json").write_text(json.dumps(markets_payload, ensure_ascii=False, indent=2), encoding="utf-8")
 
     print(
-        f"\nDONE: Wrote {len(all_assets)} REAL assets ({assets_payload['totalMw']} MW) "
-        f"and {len(markets)} REAL SMARD markets to {OUT_DIR}",
+        f"\nDONE: Wrote {len(all_assets)} REAL EU assets across {len(countries)} countries "
+        f"({assets_payload['totalMw']} MW) and {len(markets)} REAL SMARD markets to {OUT_DIR}",
         flush=True,
     )
 

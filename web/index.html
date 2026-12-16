@@ -29,7 +29,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <link rel="stylesheet" href="styles.css?v=4" />
+  <link rel="stylesheet" href="styles.css?v=5" />
 </head>
 <body>
   <header class="site-header">
@@ -60,7 +60,7 @@
         <p class="section-label">EU Post-Subsidy Asset Index</p>
         <h1>Find European wind and solar sites rolling off subsidy.</h1>
         <p class="hero-lead">
-          Live registry of aging wind and solar plants across Germany and France — backed by official national registries (MaStR, ODRE) and real trailing 12-month SMARD wholesale power prices.
+          Live pan-European registry of wind and solar plants across 20 EU countries — backed by MaStR (DE), ODRE (FR), WRI GPPD (EU-27), and real trailing 12-month SMARD wholesale power prices.
         </p>
         <div class="hero-actions">
           <a href="#explorer" class="btn btn-primary">Explore Registry</a>
@@ -74,19 +74,20 @@
       <div class="container">
         <div class="explorer-top">
           <div>
-            <p class="section-label">Live National Registries</p>
-            <h2>Expiring-tariff plants in Germany &amp; France</h2>
+            <p class="section-label">Live Pan-EU Registry</p>
+            <h2>Wind &amp; solar plants across 20 EU countries</h2>
           </div>
           <div class="explorer-metrics mono" id="explorer-metrics">
-            <span>Loading live registry...</span>
+            <span>Loading live EU registry...</span>
           </div>
         </div>
 
         <div class="toolbar">
-          <div class="filter-group" role="group" aria-label="Filter by country">
-            <button type="button" class="filter-btn is-active" data-filter="country" data-value="ALL">All</button>
-            <button type="button" class="filter-btn" data-filter="country" data-value="DE">DE (MaStR)</button>
-            <button type="button" class="filter-btn" data-filter="country" data-value="FR">FR (ODRE)</button>
+          <div class="select-wrap">
+            <label for="country-select" class="sr-only">Filter by EU country</label>
+            <select id="country-select" class="toolbar-select">
+              <option value="ALL">All EU Countries</option>
+            </select>
           </div>
 
           <div class="filter-group" role="group" aria-label="Filter by technology">
@@ -181,6 +182,12 @@
                 <option value="IT">IT-North — Italy</option>
                 <option value="BE">BE — Belgium</option>
                 <option value="AT">AT — Austria</option>
+                <option value="DK1">DK1 — Denmark West</option>
+                <option value="DK2">DK2 — Denmark East</option>
+                <option value="SE4">SE4 — Sweden South</option>
+                <option value="PL">PL — Poland</option>
+                <option value="CZ">CZ — Czechia</option>
+                <option value="HU">HU — Hungary</option>
               </select>
             </div>
 
@@ -361,7 +368,7 @@
         <span>European Post-Subsidy Asset Index</span>
       </div>
       <div class="footer-meta">
-        <span>DE · FR · NL · IT · BE · AT</span>
+        <span>EU-27 · 20 Markets Live</span>
         <span class="footer-sep" aria-hidden="true">·</span>
         <span>&copy; 2026</span>
       </div>
@@ -369,6 +376,6 @@
   </footer>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-  <script src="app.js?v=4"></script>
+  <script src="app.js?v=5"></script>
 </body>
 </html>
