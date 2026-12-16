@@ -1,9 +1,12 @@
 import http.server
 import json
 import os
-import socketserver
+import smtplib
 import sqlite3
+import threading
+import urllib.request
 from datetime import datetime, timezone
+from email.message import EmailMessage
 from urllib.parse import urlsplit
 
 PORT = int(os.environ.get("PORT", "8000"))
@@ -12,6 +15,14 @@ WEB_DIR = os.path.join(BASE_DIR, "web")
 DATA_DIR = os.environ.get("DATA_DIR", "/data" if os.path.isdir("/data") else BASE_DIR)
 DB_PATH = os.path.join(DATA_DIR, "greez.db")
 ADMIN_TOKEN = os.environ.get("ADMIN_TOKEN", "")
+
+NOTIFY_TO = os.environ.get("NOTIFY_TO", "contact@greez.eu")
+RESEND_API_KEY = os.environ.get("RESEND_API_KEY", "").strip()
+RESEND_FROM = os.environ.get("RESEND_FROM", "Greez Alerts <onboarding@resend.dev>")
+SMTP_HOST = os.environ.get("SMTP_HOST", "smtp.gmail.com").strip()
+SMTP_PORT = int(os.environ.get("SMTP_PORT", "587"))
+SMTP_USER = os.environ.get("SMTP_USER", "").strip()
+SMTP_PASS = os.environ.get("SMTP_PASS", "").strip()
 
 CLEAN_ROUTES = {
     "/post-subsidy": "/post-subsidy.html",
@@ -37,7 +48,6 @@ def init_db() -> None:
             )
             """
         )
-        # Safe migration for existing tables created before use_case/note columns
         for col_sql in (
             "ALTER TABLE inquiries ADD COLUMN use_case TEXT DEFAULT 'general'",
             "ALTER TABLE inquiries ADD COLUMN note TEXT DEFAULT ''",
@@ -50,6 +60,63 @@ def init_db() -> None:
     print(f"Greez SQLite DB ready at {DB_PATH}", flush=True)
 
 
+def _send_notification(row_id: int, email: str, use_case: str, note: str, ts: str) -> None:
+    subject = f"[Greez] New inquiry #{row_id} ({use_case}): {email}"
+    text_body = (
+        f"New inquiry submitted on greez.eu\n\n"
+        f"ID:       #{row_id}\n"
+        f"Email:    {email}\n"
+        f"Use case: {use_case}\n"
+        f"Note:     {note or '—'}\n"
+        f"Time UTC: {ts}\n"
+    )
+
+    if RESEND_API_KEY:
+        try:
+            payload = json.dumps(
+                {
+                    "from": RESEND_FROM,
+                    "to": [NOTIFY_TO],
+                    "reply_to": email,
+                    "subject": subject,
+                    "text": text_body,
+                }
+            ).encode("utf-8")
+            req = urllib.request.Request(
+                "https://api.resend.com/emails",
+                data=payload,
+                headers={
+                    "Authorization": f"Bearer {RESEND_API_KEY}",
+                    "Content-Type": "application/json",
+                },
+                method="POST",
+            )
+            with urllib.request.urlopen(req, timeout=12) as resp:
+                print(f"[NOTIFY_RESEND] #{row_id} -> {NOTIFY_TO} HTTP {resp.status}", flush=True)
+            return
+        except Exception as exc:
+            print(f"[NOTIFY_RESEND_ERROR] #{row_id}: {exc}", flush=True)
+
+    if SMTP_USER and SMTP_PASS:
+        try:
+            msg = EmailMessage()
+            msg["Subject"] = subject
+            msg["From"] = SMTP_USER
+            msg["To"] = NOTIFY_TO
+            msg["Reply-To"] = email
+            msg.set_content(text_body)
+            with smtplib.SMTP(SMTP_HOST, SMTP_PORT, timeout=12) as srv:
+                srv.starttls()
+                srv.login(SMTP_USER, SMTP_PASS)
+                srv.send_message(msg)
+            print(f"[NOTIFY_SMTP] #{row_id} -> {NOTIFY_TO} sent", flush=True)
+            return
+        except Exception as exc:
+            print(f"[NOTIFY_SMTP_ERROR] #{row_id}: {exc}", flush=True)
+
+    print(f"[NOTIFY_SKIP] #{row_id}: set RESEND_API_KEY or SMTP_USER/SMTP_PASS to email {NOTIFY_TO}", flush=True)
+
+
 def save_inquiry(email: str, use_case: str, note: str, ip: str, user_agent: str) -> int:
     ts = datetime.now(timezone.utc).isoformat()
     with sqlite3.connect(DB_PATH) as conn:
@@ -58,9 +125,14 @@ def save_inquiry(email: str, use_case: str, note: str, ip: str, user_agent: str)
             (email, use_case, note, ip, user_agent, ts),
         )
         conn.commit()
-        row_id = cur.lastrowid
+        row_id = int(cur.lastrowid or 0)
     print(f"[INQUIRY #{row_id}] {ts} [{use_case}] {email} {note}", flush=True)
-    return int(row_id or 0)
+    threading.Thread(
+        target=_send_notification,
+        args=(row_id, email, use_case, note, ts),
+        daemon=True,
+    ).start()
+    return row_id
 
 
 def list_inquiries(limit: int = 200) -> list[dict]:
