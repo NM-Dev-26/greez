@@ -41,7 +41,7 @@
         <p class="section-label">EU Post-Subsidy Asset Index</p>
         <h1>Find European wind and solar sites rolling off subsidy.</h1>
         <p class="hero-lead">
-          One clean registry of aging 0.5–50 MW plants across Germany, France, Spain, and Italy — already connected to the grid and ready for repowering, battery co-location, or acquisition.
+          Live registry of aging wind and solar plants across Germany and France — backed by official national registries (MaStR, ODRE) and real trailing 12-month SMARD wholesale power prices.
         </p>
         <div class="hero-actions">
           <a href="#explorer" class="btn btn-primary">Explore Registry</a>
@@ -55,23 +55,19 @@
       <div class="container">
         <div class="explorer-top">
           <div>
-            <p class="section-label">Sample Registry Preview</p>
-            <h2>Expiring-tariff plants across 4 EU markets</h2>
+            <p class="section-label">Live National Registries</p>
+            <h2>Expiring-tariff plants in Germany &amp; France</h2>
           </div>
           <div class="explorer-metrics mono" id="explorer-metrics">
-            <span><strong>12</strong> sites</span>
-            <span class="metric-sep">/</span>
-            <span><strong>148.6 MW</strong> connected</span>
+            <span>Loading live registry...</span>
           </div>
         </div>
 
         <div class="toolbar">
           <div class="filter-group" role="group" aria-label="Filter by country">
             <button type="button" class="filter-btn is-active" data-filter="country" data-value="ALL">All</button>
-            <button type="button" class="filter-btn" data-filter="country" data-value="DE">DE</button>
-            <button type="button" class="filter-btn" data-filter="country" data-value="FR">FR</button>
-            <button type="button" class="filter-btn" data-filter="country" data-value="ES">ES</button>
-            <button type="button" class="filter-btn" data-filter="country" data-value="IT">IT</button>
+            <button type="button" class="filter-btn" data-filter="country" data-value="DE">DE (MaStR)</button>
+            <button type="button" class="filter-btn" data-filter="country" data-value="FR">FR (ODRE)</button>
           </div>
 
           <div class="filter-group" role="group" aria-label="Filter by technology">
@@ -121,8 +117,11 @@
         </div>
 
         <div class="explorer-note">
-          <span>Representative sample structured from official national registries (MaStR, ODRE, PRETOR, GSE). Click any row to inspect grid details.</span>
-          <button type="button" class="text-btn" id="export-csv">Download Sample CSV</button>
+          <span id="registry-meta">Official public data from Bundesnetzagentur MaStR (DE) &amp; ODRE Registre National (FR). Click any row to inspect grid details.</span>
+          <div class="explorer-note-actions">
+            <button type="button" class="text-btn" id="show-more-btn" hidden>Show more</button>
+            <button type="button" class="text-btn" id="export-csv">Download Filtered CSV</button>
+          </div>
         </div>
       </div>
     </section>
@@ -145,9 +144,10 @@
               <select id="ppa-country">
                 <option value="DE">DE-LU — Germany / Luxembourg</option>
                 <option value="FR">FR — France</option>
-                <option value="ES">ES — Spain</option>
-                <option value="IT">IT — Italy</option>
                 <option value="NL">NL — Netherlands</option>
+                <option value="IT">IT-North — Italy</option>
+                <option value="BE">BE — Belgium</option>
+                <option value="AT">AT — Austria</option>
               </select>
             </div>
 
@@ -205,24 +205,28 @@
             <table class="breakdown-table" aria-label="PPA price build-up">
               <tbody>
                 <tr>
-                  <td>Forward Baseload Reference</td>
-                  <td class="num mono" id="out-baseload">€82.0 / MWh</td>
+                  <td>Trailing 12m Day-Ahead Baseload (SMARD)</td>
+                  <td class="num mono" id="out-baseload">—</td>
+                </tr>
+                <tr>
+                  <td>Negative-Price Hours (Trailing 12m)</td>
+                  <td class="num mono" id="out-neghours">—</td>
                 </tr>
                 <tr>
                   <td>Capture &amp; Cannibalization Factor</td>
-                  <td class="num mono" id="out-capture">86% (-€11.5)</td>
+                  <td class="num mono" id="out-capture">—</td>
                 </tr>
                 <tr>
                   <td>Balancing, Profile &amp; Sleeving</td>
-                  <td class="num mono" id="out-balancing">-€4.2 / MWh</td>
+                  <td class="num mono" id="out-balancing">—</td>
                 </tr>
                 <tr>
                   <td>Term Discount &amp; GoO Uplift</td>
-                  <td class="num mono" id="out-adj">-€2.5 / MWh</td>
+                  <td class="num mono" id="out-adj">—</td>
                 </tr>
                 <tr class="row-total">
                   <td>Est. Annual Generation</td>
-                  <td class="num mono" id="out-mwh">12,614 MWh / yr</td>
+                  <td class="num mono" id="out-mwh">—</td>
                 </tr>
               </tbody>
             </table>
@@ -259,7 +263,7 @@
             <span class="pillar-index mono">01</span>
             <h3>Official National Data</h3>
             <p>
-              Built directly from public government plant registries: Germany (MaStR), France (ODRE), Spain (PRETOR), and Italy (GSE).
+              Built directly from official public plant registries: Germany (Bundesnetzagentur MaStR) and France (ODRE Registre National), plus live SMARD day-ahead prices.
             </p>
           </article>
 
@@ -320,7 +324,7 @@
         <span>European Post-Subsidy Asset Index</span>
       </div>
       <div class="footer-meta">
-        <span>DE · FR · ES · IT</span>
+        <span>DE · FR · NL · IT · BE · AT</span>
         <span class="footer-sep" aria-hidden="true">·</span>
         <span>&copy; 2026</span>
       </div>
