@@ -169,10 +169,20 @@
       scrollWheelZoom: false,
       preferCanvas: true,
     });
-    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      attribution: "&copy; OpenStreetMap contributors",
-      maxZoom: 18,
-    }).addTo(mapInstance);
+    L.tileLayer(
+      "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}",
+      {
+        attribution: "Tiles &copy; Esri — Esri, DeLorme, NAVTEQ",
+        maxZoom: 16,
+      }
+    ).addTo(mapInstance);
+    L.tileLayer(
+      "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}",
+      {
+        maxZoom: 16,
+        pane: "overlayPane",
+      }
+    ).addTo(mapInstance);
     markersLayer = L.layerGroup().addTo(mapInstance);
   }
 

@@ -428,12 +428,8 @@ h2 {
 .asset-map {
   width: 100%;
   height: 460px;
-  background: #f4f6f4;
+  background: #eceeed;
   z-index: 1;
-}
-
-.asset-map .leaflet-tile-pane {
-  filter: grayscale(82%) contrast(92%) brightness(105%);
 }
 
 .map-legend {
