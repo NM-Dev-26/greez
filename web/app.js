@@ -13,7 +13,6 @@
     selectedId: null,
     limit: PAGE_STEP,
     view: "table",
-    colorMode: "tech",
   };
 
   let mapInstance = null;
@@ -90,12 +89,28 @@
     detailBar.hidden = false;
   }
 
+  // Progressive shade per technology: [expired (<=2025), 2026-2027, 2028-2030, 2031+/active]
+  const TECH_SCALES = {
+    Wind: ["#0b2b1c", "#1b5e3f", "#4c9a73", "#95c4ab"],
+    Solar: ["#8f5104", "#c88a1e", "#e0b24a", "#eed287"],
+    Hydro: ["#0f3959", "#1f5f8b", "#4c8ebb", "#8cb8d6"],
+    Storage: ["#471c54", "#733985", "#9d66ae", "#c39ecf"],
+  };
+
   const TECH_COLORS = {
-    Wind: "#14452f",
+    Wind: "#1b5e3f",
     Solar: "#c88a1e",
     Hydro: "#1f5f8b",
-    Storage: "#6d3b7a",
+    Storage: "#733985",
   };
+
+  function getProgressiveColor(item) {
+    const scale = TECH_SCALES[item.tech] || TECH_SCALES.Wind;
+    if (!item.expiry || item.expiry > 2030) return scale[3];
+    if (item.expiry <= 2025) return scale[0];
+    if (item.expiry <= 2027) return scale[1];
+    return scale[2];
+  }
 
   function render() {
     const rows = getFiltered();
@@ -115,6 +130,7 @@
       tbody.innerHTML = `<tr class="empty-row"><td colspan="7">No matching sites for this filter.</td></tr>`;
       if (showMoreBtn) showMoreBtn.hidden = true;
       renderDetail(null);
+      if (state.view === "map") renderMap(rows);
       return;
     }
 
@@ -190,13 +206,6 @@
     markersLayer = L.layerGroup().addTo(mapInstance);
   }
 
-  function getExpiryColor(item) {
-    if (!item.expiry || item.expiry > 2030) return "#8fa399";
-    if (item.expiry <= 2025) return "#9e362a";
-    if (item.expiry <= 2027) return "#c88a1e";
-    return "#14452f";
-  }
-
   function renderMap(rows) {
     ensureMap();
     if (!mapInstance || !markersLayer) return;
@@ -205,7 +214,7 @@
     const coords = [];
     rows.forEach((item) => {
       if (typeof item.lat !== "number" || typeof item.lon !== "number") return;
-      const color = state.colorMode === "expiry" ? getExpiryColor(item) : (TECH_COLORS[item.tech] || "#14452f");
+      const color = getProgressiveColor(item);
       const radius = Math.max(4, Math.min(11, 3.5 + Math.sqrt(Number(item.mw || 1)) * 0.95));
       const isSelected = item.id === state.selectedId;
 
@@ -337,23 +346,6 @@
     });
   }
 
-  const legendTech = document.getElementById("legend-tech");
-  const legendExpiry = document.getElementById("legend-expiry");
-
-  function setColorMode(mode) {
-    state.colorMode = mode;
-    document.querySelectorAll(".color-mode-btn").forEach((b) => {
-      b.classList.toggle("is-active", b.dataset.colorMode === mode);
-    });
-    if (legendTech) legendTech.hidden = mode !== "tech";
-    if (legendExpiry) legendExpiry.hidden = mode !== "expiry";
-    if (state.view === "map") renderMap(getFiltered());
-  }
-
-  document.querySelectorAll(".color-mode-btn").forEach((btn) => {
-    btn.addEventListener("click", () => setColorMode(btn.dataset.colorMode));
-  });
-
   document.querySelectorAll(".filter-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
       const group = btn.dataset.filter;
@@ -363,9 +355,6 @@
       document.querySelectorAll(`.filter-btn[data-filter="${group}"]`).forEach((b) => {
         b.classList.toggle("is-active", b === btn);
       });
-      if (group === "expiry" && btn.dataset.value !== "ALL") {
-        setColorMode("expiry");
-      }
       render();
     });
   });

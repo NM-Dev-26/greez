@@ -29,7 +29,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <link rel="stylesheet" href="styles.css?v=11" />
+  <link rel="stylesheet" href="styles.css?v=12" />
 </head>
 <body>
   <header class="site-header">
@@ -137,23 +137,13 @@
           <div class="map-view" id="map-view" hidden>
             <div id="asset-map" class="asset-map" aria-label="Interactive map of European post-subsidy wind and solar sites"></div>
             <div class="map-legend">
-              <div class="map-color-toggle" role="group" aria-label="Map color mode">
-                <button type="button" class="color-mode-btn is-active" data-color-mode="tech">Tech</button>
-                <button type="button" class="color-mode-btn" data-color-mode="expiry">Expiry</button>
-              </div>
-              <div class="legend-items" id="legend-tech">
+              <div class="legend-items">
                 <span><i class="dot dot-wind"></i> Wind</span>
                 <span><i class="dot dot-solar"></i> Solar</span>
                 <span><i class="dot dot-hydro"></i> Hydro</span>
                 <span><i class="dot dot-storage"></i> Storage</span>
               </div>
-              <div class="legend-items" id="legend-expiry" hidden>
-                <span><i class="dot dot-exp-now"></i> Expired</span>
-                <span><i class="dot dot-exp-soon"></i> 2026–2027</span>
-                <span><i class="dot dot-exp-mid"></i> 2028–2030</span>
-                <span><i class="dot dot-exp-later"></i> Active / 2031+</span>
-              </div>
-              <span class="map-legend-hint">Size = MW · Click any site</span>
+              <span class="map-legend-hint">Darker shade = expired / nearer expiry · Lighter = later / active</span>
             </div>
           </div>
 
@@ -262,6 +252,6 @@
   </footer>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-  <script src="app.js?v=11"></script>
+  <script src="app.js?v=12"></script>
 </body>
 </html>
