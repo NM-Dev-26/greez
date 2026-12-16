@@ -119,20 +119,22 @@ button, input {
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 3px;
 }
 
 .brand-mark {
-  width: 26px;
-  height: 26px;
+  width: 24px;
+  height: 24px;
   display: block;
 }
 
 .brand-name {
-  font-size: 1.05rem;
+  font-size: 1.24rem;
   font-weight: 600;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.03em;
+  line-height: 1;
   color: var(--ink);
+  transform: translateY(-0.5px);
 }
 
 .site-nav {
