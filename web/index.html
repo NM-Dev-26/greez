@@ -111,13 +111,13 @@
           </div>
 
           <div class="filter-group view-toggle" role="group" aria-label="View mode">
-            <button type="button" class="view-btn is-active" data-view="table">Table</button>
-            <button type="button" class="view-btn" data-view="map">Map</button>
+            <button type="button" class="view-btn is-active" data-view="map">Map</button>
+            <button type="button" class="view-btn" data-view="table">Table</button>
           </div>
         </div>
 
         <div class="table-frame">
-          <div class="table-scroll" id="table-view">
+          <div class="table-scroll" id="table-view" hidden>
             <table class="asset-table">
               <thead>
                 <tr>
@@ -134,7 +134,7 @@
             </table>
           </div>
 
-          <div class="map-view" id="map-view" hidden>
+          <div class="map-view" id="map-view">
             <div id="asset-map" class="asset-map" aria-label="Interactive map of European post-subsidy wind and solar sites"></div>
             <div class="map-legend">
               <div class="legend-items">
@@ -252,6 +252,6 @@
   </footer>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-  <script src="app.js?v=12"></script>
+  <script src="app.js?v=13"></script>
 </body>
 </html>

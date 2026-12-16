@@ -12,7 +12,7 @@
     query: "",
     selectedId: null,
     limit: PAGE_STEP,
-    view: "table",
+    view: "map",
   };
 
   let mapInstance = null;
@@ -164,7 +164,7 @@
 
     if (showMoreBtn) {
       const remaining = rows.length - visible.length;
-      if (remaining > 0) {
+      if (state.view === "table" && remaining > 0) {
         showMoreBtn.hidden = false;
         showMoreBtn.textContent = `Show ${Math.min(PAGE_STEP, remaining)} more (${remaining} left)`;
       } else {
