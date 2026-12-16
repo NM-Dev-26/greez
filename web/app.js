@@ -121,6 +121,9 @@
     tbody.innerHTML = visible
       .map((item) => {
         const expired = Boolean(item.expiry && item.expiry <= 2025);
+        const soon = Boolean(item.expiry && item.expiry >= 2026 && item.expiry <= 2027);
+        const upcoming = Boolean(item.expiry && item.expiry >= 2028);
+        const statusClass = expired ? "is-expired" : soon ? "is-soon" : upcoming ? "is-upcoming" : "";
         const statusLabel = !item.expiry ? "Active grid" : expired ? "Post-subsidy" : `Expires ${item.expiry}`;
         const builtLabel = item.built ? String(item.built) : "—";
         const expLabel = item.expiry ? String(item.expiry) : "—";
@@ -136,7 +139,7 @@
             <td class="num mono">${Number(item.mw).toFixed(1)} MW</td>
             <td class="num mono">${esc(builtLabel)}</td>
             <td class="num mono">${esc(expLabel)}</td>
-            <td><span class="status-text ${expired ? "is-expired" : ""}">${esc(statusLabel)}</span></td>
+            <td><span class="status-text ${statusClass}">${esc(statusLabel)}</span></td>
           </tr>
         `;
       })

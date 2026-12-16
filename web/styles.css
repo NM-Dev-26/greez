@@ -400,6 +400,33 @@ h2 {
   color: #ffffff;
 }
 
+.filter-btn[data-filter="expiry"][data-value="EXPIRED"].is-active {
+  background: #9e362a;
+  color: #ffffff;
+}
+
+.filter-btn[data-filter="expiry"][data-value="2026-2027"].is-active {
+  background: #b57214;
+  color: #ffffff;
+}
+
+.filter-btn[data-filter="expiry"][data-value="2028-2030"].is-active {
+  background: var(--green-800);
+  color: #ffffff;
+}
+
+.filter-btn[data-filter="expiry"][data-value="EXPIRED"]:not(.is-active) {
+  color: #9e362a;
+}
+
+.filter-btn[data-filter="expiry"][data-value="2026-2027"]:not(.is-active) {
+  color: #9a5f0e;
+}
+
+.filter-btn[data-filter="expiry"][data-value="2028-2030"]:not(.is-active) {
+  color: var(--green-800);
+}
+
 .view-btn {
   border: 0;
   background: transparent;
@@ -623,11 +650,19 @@ h2 {
 .status-text {
   font-size: 0.8rem;
   font-weight: 500;
-  color: var(--ink);
+  color: var(--ink-secondary);
   white-space: nowrap;
 }
 
 .status-text.is-expired {
+  color: #9e362a;
+}
+
+.status-text.is-soon {
+  color: #a66710;
+}
+
+.status-text.is-upcoming {
   color: var(--green-800);
 }
 
