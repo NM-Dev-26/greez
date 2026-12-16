@@ -2,12 +2,56 @@ import http.server
 import json
 import os
 import socketserver
+import sqlite3
 from datetime import datetime, timezone
 
 PORT = int(os.environ.get("PORT", "8000"))
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 WEB_DIR = os.path.join(BASE_DIR, "web")
-INQUIRIES_FILE = os.path.join(BASE_DIR, "inquiries.jsonl")
+DATA_DIR = os.environ.get("DATA_DIR", "/data" if os.path.isdir("/data") else BASE_DIR)
+DB_PATH = os.path.join(DATA_DIR, "greez.db")
+ADMIN_TOKEN = os.environ.get("ADMIN_TOKEN", "")
+
+
+def init_db() -> None:
+    os.makedirs(DATA_DIR, exist_ok=True)
+    with sqlite3.connect(DB_PATH) as conn:
+        conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS inquiries (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                email TEXT NOT NULL,
+                ip TEXT,
+                user_agent TEXT,
+                created_at TEXT NOT NULL
+            )
+            """
+        )
+        conn.commit()
+    print(f"Greez SQLite DB ready at {DB_PATH}", flush=True)
+
+
+def save_inquiry(email: str, ip: str, user_agent: str) -> int:
+    ts = datetime.now(timezone.utc).isoformat()
+    with sqlite3.connect(DB_PATH) as conn:
+        cur = conn.execute(
+            "INSERT INTO inquiries (email, ip, user_agent, created_at) VALUES (?, ?, ?, ?)",
+            (email, ip, user_agent, ts),
+        )
+        conn.commit()
+        row_id = cur.lastrowid
+    print(f"[INQUIRY #{row_id}] {ts} {email}", flush=True)
+    return int(row_id or 0)
+
+
+def list_inquiries(limit: int = 200) -> list[dict]:
+    with sqlite3.connect(DB_PATH) as conn:
+        conn.row_factory = sqlite3.Row
+        rows = conn.execute(
+            "SELECT id, email, ip, user_agent, created_at FROM inquiries ORDER BY id DESC LIMIT ?",
+            (limit,),
+        ).fetchall()
+    return [dict(r) for r in rows]
 
 
 class GreezHandler(http.server.SimpleHTTPRequestHandler):
@@ -22,6 +66,24 @@ class GreezHandler(http.server.SimpleHTTPRequestHandler):
         else:
             self.send_header("Cache-Control", "no-cache")
         super().end_headers()
+
+    def do_GET(self):
+        if self.path.startswith("/api/inquiries"):
+            auth = self.headers.get("Authorization", "")
+            if not ADMIN_TOKEN or auth != f"Bearer {ADMIN_TOKEN}":
+                self.send_response(401)
+                self.send_header("Content-Type", "application/json")
+                self.end_headers()
+                self.wfile.write(b'{"ok":false,"error":"unauthorized"}')
+                return
+            rows = list_inquiries()
+            body = json.dumps({"ok": True, "count": len(rows), "inquiries": rows}).encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(body)
+            return
+        super().do_GET()
 
     def do_POST(self):
         if self.path != "/api/access":
@@ -39,18 +101,15 @@ class GreezHandler(http.server.SimpleHTTPRequestHandler):
                 self.wfile.write(b'{"ok":false,"error":"invalid_email"}')
                 return
 
-            record = {
-                "email": email,
-                "ts": datetime.now(timezone.utc).isoformat(),
-            }
-            with open(INQUIRIES_FILE, "a", encoding="utf-8") as f:
-                f.write(json.dumps(record) + "\n")
-            print(f"[INQUIRY] {record['ts']} {email}", flush=True)
+            ip = (self.headers.get("X-Forwarded-For") or self.client_address[0] or "").split(",")[0].strip()
+            ua = (self.headers.get("User-Agent") or "")[:200]
+            row_id = save_inquiry(email, ip, ua)
 
+            body = json.dumps({"ok": True, "id": row_id}).encode("utf-8")
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
             self.end_headers()
-            self.wfile.write(b'{"ok":true}')
+            self.wfile.write(body)
         except Exception as exc:
             print(f"[INQUIRY_ERROR] {exc}", flush=True)
             self.send_response(500)
@@ -60,6 +119,7 @@ class GreezHandler(http.server.SimpleHTTPRequestHandler):
 
 
 if __name__ == "__main__":
+    init_db()
     socketserver.TCPServer.allow_reuse_address = True
     with socketserver.TCPServer(("0.0.0.0", PORT), GreezHandler) as httpd:
         print(f"Greez serving {WEB_DIR} on 0.0.0.0:{PORT}", flush=True)
