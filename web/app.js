@@ -205,7 +205,14 @@
     });
 
     if (coords.length > 0 && !state.selectedId) {
-      mapInstance.fitBounds(coords, { padding: [28, 28], maxZoom: 9 });
+      // Frame continental Europe cleanly (exclude overseas territories like Réunion/Guadeloupe from auto-bounds)
+      const euCoords = coords.filter(([lat, lon]) => lat >= 34 && lat <= 68 && lon >= -11 && lon <= 30);
+      const targetBounds = euCoords.length > 0 ? euCoords : coords;
+      if (state.country === "ALL" && !state.query.trim()) {
+        mapInstance.setView([48.6, 8.5], 4);
+      } else {
+        mapInstance.fitBounds(targetBounds, { padding: [32, 32], maxZoom: 8 });
+      }
     }
   }
 
@@ -350,12 +357,14 @@
   if (loadInPpaBtn) {
     loadInPpaBtn.addEventListener("click", () => {
       const item = ASSETS.find((a) => a.id === state.selectedId);
-      if (!item || !ppaCountry || !ppaTech || !ppaMw) return;
-      if (MARKETS[item.country]) ppaCountry.value = item.country;
-      ppaTech.value = item.tech;
-      ppaMw.value = item.mw;
-      calcPpa(`${item.name} (${item.mw} MW ${item.tech}, ${item.country})`);
-      document.getElementById("ppa")?.scrollIntoView({ behavior: "smooth" });
+      if (!item) return;
+      const params = new URLSearchParams({
+        country: item.country,
+        tech: item.tech,
+        mw: String(item.mw),
+        site: item.name,
+      });
+      window.location.href = `/ppa-calculator?${params.toString()}`;
     });
   }
 

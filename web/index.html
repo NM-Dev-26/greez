@@ -29,7 +29,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <link rel="stylesheet" href="styles.css?v=5" />
+  <link rel="stylesheet" href="styles.css?v=6" />
 </head>
 <body>
   <header class="site-header">
@@ -44,7 +44,7 @@
 
       <nav class="site-nav" aria-label="Primary">
         <a href="#explorer">Explorer</a>
-        <a href="#ppa">PPA Calculator</a>
+        <a href="/ppa-calculator">PPA Calculator</a>
         <a href="#use-cases">Use Cases</a>
         <a href="#access">Access</a>
       </nav>
@@ -64,7 +64,7 @@
         </p>
         <div class="hero-actions">
           <a href="#explorer" class="btn btn-primary">Explore Registry</a>
-          <a href="#ppa" class="btn btn-secondary">PPA Calculator</a>
+          <a href="/ppa-calculator" class="btn btn-secondary">PPA Calculator</a>
         </div>
       </div>
     </section>
@@ -160,136 +160,6 @@
       </div>
     </section>
 
-    <!-- Sub-10 MW PPA & Post-Subsidy Calculator -->
-    <section id="ppa" class="section border-top">
-      <div class="container">
-        <div class="section-head">
-          <p class="section-label">Fair-Value Benchmark</p>
-          <h2>Sub-10 MW PPA &amp; Post-Subsidy Calculator</h2>
-          <p class="muted-text">
-            Transparent pricing estimate for aging or mid-size EU wind and solar assets — showing forward baseload, capture discount, balancing costs, and battery uplift.
-          </p>
-        </div>
-
-        <div class="ppa-grid">
-          <form class="ppa-inputs" id="ppa-form" novalidate>
-            <div class="field">
-              <label for="ppa-country">Bidding Zone</label>
-              <select id="ppa-country">
-                <option value="DE">DE-LU — Germany / Luxembourg</option>
-                <option value="FR">FR — France</option>
-                <option value="NL">NL — Netherlands</option>
-                <option value="IT">IT-North — Italy</option>
-                <option value="BE">BE — Belgium</option>
-                <option value="AT">AT — Austria</option>
-                <option value="DK1">DK1 — Denmark West</option>
-                <option value="DK2">DK2 — Denmark East</option>
-                <option value="SE4">SE4 — Sweden South</option>
-                <option value="PL">PL — Poland</option>
-                <option value="CZ">CZ — Czechia</option>
-                <option value="HU">HU — Hungary</option>
-              </select>
-            </div>
-
-            <div class="field-row">
-              <div class="field">
-                <label for="ppa-tech">Technology</label>
-                <select id="ppa-tech">
-                  <option value="Wind">Onshore Wind</option>
-                  <option value="Solar">Solar PV</option>
-                </select>
-              </div>
-
-              <div class="field">
-                <label for="ppa-mw">Capacity (MW)</label>
-                <input id="ppa-mw" type="number" min="0.5" max="100" step="0.5" value="6.0" />
-              </div>
-            </div>
-
-            <div class="field-row">
-              <div class="field">
-                <label for="ppa-term">PPA Term</label>
-                <select id="ppa-term">
-                  <option value="3">3 Years</option>
-                  <option value="5" selected>5 Years</option>
-                  <option value="10">10 Years</option>
-                </select>
-              </div>
-
-              <div class="field">
-                <label for="ppa-structure">Structure</label>
-                <select id="ppa-structure">
-                  <option value="pap" selected>Pay-as-Produced</option>
-                  <option value="baseload">Sleeved Baseload</option>
-                </select>
-              </div>
-            </div>
-
-            <p class="ppa-context" id="ppa-context">
-              Active preset: 6.0 MW Onshore Wind in DE-LU.
-            </p>
-          </form>
-
-          <div class="ppa-output">
-            <div class="ppa-headline-row">
-              <div class="ppa-kpi">
-                <span class="ppa-kpi-label">Indicative Fair PPA</span>
-                <span class="ppa-kpi-value mono" id="out-ppa-price">€63.8 / MWh</span>
-              </div>
-              <div class="ppa-kpi">
-                <span class="ppa-kpi-label">Est. Annual Revenue</span>
-                <span class="ppa-kpi-value mono" id="out-annual-rev">€804k / yr</span>
-              </div>
-            </div>
-
-            <table class="breakdown-table" aria-label="PPA price build-up">
-              <tbody>
-                <tr>
-                  <td>Trailing 12m Day-Ahead Baseload (SMARD)</td>
-                  <td class="num mono" id="out-baseload">—</td>
-                </tr>
-                <tr>
-                  <td>Negative-Price Hours (Trailing 12m)</td>
-                  <td class="num mono" id="out-neghours">—</td>
-                </tr>
-                <tr>
-                  <td>Capture &amp; Cannibalization Factor</td>
-                  <td class="num mono" id="out-capture">—</td>
-                </tr>
-                <tr>
-                  <td>Balancing, Profile &amp; Sleeving</td>
-                  <td class="num mono" id="out-balancing">—</td>
-                </tr>
-                <tr>
-                  <td>Term Discount &amp; GoO Uplift</td>
-                  <td class="num mono" id="out-adj">—</td>
-                </tr>
-                <tr class="row-total">
-                  <td>Est. Annual Generation</td>
-                  <td class="num mono" id="out-mwh">—</td>
-                </tr>
-              </tbody>
-            </table>
-
-            <div class="compare-strip">
-              <div class="compare-cell">
-                <span>Fixed PPA</span>
-                <strong class="mono" id="cmp-ppa">€804k/yr</strong>
-              </div>
-              <div class="compare-cell">
-                <span>Merchant Spot</span>
-                <strong class="mono" id="cmp-spot">€852k/yr</strong>
-              </div>
-              <div class="compare-cell compare-cell-accent">
-                <span>Spot + BESS (Est.)</span>
-                <strong class="mono" id="cmp-bess">€954k/yr</strong>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
     <!-- Use Cases -->
     <section id="use-cases" class="section border-top">
       <div class="container">
@@ -376,6 +246,6 @@
   </footer>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-  <script src="app.js?v=5"></script>
+  <script src="app.js?v=6"></script>
 </body>
 </html>

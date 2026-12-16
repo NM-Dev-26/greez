@@ -3,18 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sub-10 MW EU PPA &amp; Post-Subsidy Valuation — Greez</title>
-  <meta name="description" content="Transparent fair-value PPA pricing benchmarks for 0.5–50 MW European wind and solar assets using live SMARD trailing 12-month day-ahead prices." />
+  <title>Sub-10 MW EU PPA &amp; Post-Subsidy Calculator — Greez</title>
+  <meta name="description" content="Interactive fair-value PPA pricing calculator for 0.5–50 MW European wind and solar assets backed by live SMARD trailing 12-month day-ahead prices across 12 EU bidding zones." />
   <link rel="canonical" href="https://greez.eu/ppa-calculator" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://greez.eu/ppa-calculator" />
-  <meta property="og:title" content="Sub-10 MW EU PPA Valuation — Greez" />
-  <meta property="og:description" content="Benchmark fair PPA pricing vs. merchant spot and BESS uplift across DE-LU, FR, NL, IT, BE, and AT." />
+  <meta property="og:title" content="Sub-10 MW EU PPA &amp; Post-Subsidy Calculator — Greez" />
+  <meta property="og:description" content="Benchmark fair PPA pricing vs. merchant spot and BESS uplift across 12 European bidding zones using live SMARD wholesale data." />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css?v=2" />
+  <link rel="stylesheet" href="/styles.css?v=5" />
 </head>
 <body>
   <header class="site-header">
@@ -28,47 +28,140 @@
       </a>
       <nav class="site-nav" aria-label="Primary">
         <a href="/post-subsidy">Post-Subsidy</a>
-        <a href="/#ppa">Live Calculator</a>
+        <a href="/ppa-calculator">PPA Calculator</a>
         <a href="/curtailment-audit">Curtailment Audit</a>
         <a href="/bess-siting">BESS Siting</a>
       </nav>
-      <a href="#request" class="nav-action">Request Access</a>
+      <a href="#request" class="nav-action">Request Custom</a>
     </div>
   </header>
 
   <main>
     <section class="hero">
       <div class="container hero-inner">
-        <p class="section-label">Use Case 02 · Sub-10 MW PPA Pricing</p>
-        <h1>Fair PPA pricing for mid-size European renewable assets.</h1>
+        <p class="section-label">Fair-Value Benchmark · 12 EU Bidding Zones</p>
+        <h1>Sub-10 MW EU PPA &amp; Post-Subsidy Calculator.</h1>
         <p class="hero-lead">
-          Utility-scale desks pay €30k+/year for PPA pricing terminals. Greez gives sub-10 MW owners, municipalities, and SME buyers transparent price build-ups anchored to live SMARD wholesale data.
+          Transparent PPA price build-up for aging or mid-size European wind and solar assets — anchored to live trailing 12-month SMARD day-ahead wholesale prices, negative-price hours, and capture discounts.
         </p>
-        <div class="hero-actions">
-          <a href="/#ppa" class="btn btn-primary">Open Live Calculator</a>
-          <a href="#request" class="btn btn-secondary">Request Custom Benchmark</a>
-        </div>
       </div>
     </section>
 
+    <!-- Live Interactive Calculator -->
     <section class="section section-tinted border-top">
       <div class="container">
-        <div class="stat-strip">
-          <div class="stat-box">
-            <span>DE-LU Trailing 12m</span>
-            <strong class="mono" data-live-stat="de_base">€129.6/MWh</strong>
-          </div>
-          <div class="stat-box">
-            <span>FR Trailing 12m</span>
-            <strong class="mono" data-live-stat="fr_base">€106.4/MWh</strong>
-          </div>
-          <div class="stat-box">
-            <span>NL Trailing 12m</span>
-            <strong class="mono" data-live-stat="nl_base">€110.1/MWh</strong>
-          </div>
-          <div class="stat-box">
-            <span>IT-North Trailing 12m</span>
-            <strong class="mono" data-live-stat="it_base">€166.4/MWh</strong>
+        <div class="ppa-grid">
+          <form class="ppa-inputs" id="ppa-form" novalidate>
+            <div class="field">
+              <label for="ppa-country">Bidding Zone (Live SMARD)</label>
+              <select id="ppa-country">
+                <option value="DE">DE-LU — Germany / Luxembourg</option>
+                <option value="FR">FR — France</option>
+                <option value="NL">NL — Netherlands</option>
+                <option value="IT">IT-North — Italy</option>
+                <option value="BE">BE — Belgium</option>
+                <option value="AT">AT — Austria</option>
+                <option value="DK1">DK1 — Denmark West</option>
+                <option value="DK2">DK2 — Denmark East</option>
+                <option value="SE4">SE4 — Sweden South</option>
+                <option value="PL">PL — Poland</option>
+                <option value="CZ">CZ — Czechia</option>
+                <option value="HU">HU — Hungary</option>
+              </select>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="ppa-tech">Technology</label>
+                <select id="ppa-tech">
+                  <option value="Wind">Onshore Wind</option>
+                  <option value="Solar">Solar PV</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="ppa-mw">Capacity (MW)</label>
+                <input id="ppa-mw" type="number" min="0.5" max="200" step="0.5" value="6.0" />
+              </div>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="ppa-term">PPA Term</label>
+                <select id="ppa-term">
+                  <option value="3">3 Years</option>
+                  <option value="5" selected>5 Years</option>
+                  <option value="10">10 Years</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="ppa-structure">Structure</label>
+                <select id="ppa-structure">
+                  <option value="pap" selected>Pay-as-Produced</option>
+                  <option value="baseload">Sleeved Baseload</option>
+                </select>
+              </div>
+            </div>
+
+            <p class="ppa-context" id="ppa-context">Loading live SMARD data...</p>
+          </form>
+
+          <div class="ppa-output">
+            <div class="ppa-headline-row">
+              <div class="ppa-kpi">
+                <span class="ppa-kpi-label">Indicative Fair PPA</span>
+                <span class="ppa-kpi-value mono" id="out-ppa-price">—</span>
+              </div>
+              <div class="ppa-kpi">
+                <span class="ppa-kpi-label">Est. Annual Revenue</span>
+                <span class="ppa-kpi-value mono" id="out-annual-rev">—</span>
+              </div>
+            </div>
+
+            <table class="breakdown-table" aria-label="PPA price build-up">
+              <tbody>
+                <tr>
+                  <td>Trailing 12m Day-Ahead Baseload (SMARD)</td>
+                  <td class="num mono" id="out-baseload">—</td>
+                </tr>
+                <tr>
+                  <td>Negative-Price Hours (Trailing 12m)</td>
+                  <td class="num mono" id="out-neghours">—</td>
+                </tr>
+                <tr>
+                  <td>Capture &amp; Cannibalization Factor</td>
+                  <td class="num mono" id="out-capture">—</td>
+                </tr>
+                <tr>
+                  <td>Balancing, Profile &amp; Sleeving</td>
+                  <td class="num mono" id="out-balancing">—</td>
+                </tr>
+                <tr>
+                  <td>Term Discount &amp; GoO Uplift</td>
+                  <td class="num mono" id="out-adj">—</td>
+                </tr>
+                <tr class="row-total">
+                  <td>Est. Annual Generation</td>
+                  <td class="num mono" id="out-mwh">—</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div class="compare-strip">
+              <div class="compare-cell">
+                <span>Fixed PPA</span>
+                <strong class="mono" id="cmp-ppa">—</strong>
+              </div>
+              <div class="compare-cell">
+                <span>Merchant Spot</span>
+                <strong class="mono" id="cmp-spot">—</strong>
+              </div>
+              <div class="compare-cell compare-cell-accent">
+                <span>Spot + BESS (Est.)</span>
+                <strong class="mono" id="cmp-bess">—</strong>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -128,7 +221,7 @@
       <div class="footer-brand">
         <a href="/" class="brand-name-sm">Greez</a>
         <span class="footer-sep">/</span>
-        <span>Sub-10 MW PPA Valuation</span>
+        <span>Sub-10 MW PPA Calculator</span>
       </div>
       <div class="footer-meta">
         <a href="/">Home</a>
@@ -138,6 +231,7 @@
     </div>
   </footer>
 
+  <script src="/ppa.js"></script>
   <script src="/usecase.js"></script>
 </body>
 </html>

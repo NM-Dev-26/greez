@@ -251,6 +251,7 @@ input:focus-visible {
 
 .section {
   padding: 76px 0;
+  scroll-margin-top: 72px;
 }
 
 .section-tinted {
