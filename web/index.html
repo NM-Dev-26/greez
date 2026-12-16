@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Greez — European Post-Subsidy Wind &amp; Solar Registry</title>
+  <meta name="description" content="Search aging European wind and solar sites rolling off subsidy across Germany, France, Spain, and Italy." />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#" class="brand" aria-label="Greez Home">
+        <svg class="brand-mark" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <rect width="28" height="28" rx="5" fill="#14452F"/>
+          <path d="M6.5 19.5C9.8 19.5 11.8 12.5 15 12.5C18.2 12.5 19.2 8.5 21.5 8.5" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+          <line x1="6.5" y1="19.5" x2="21.5" y2="19.5" stroke="#8FB8A4" stroke-width="1.4" stroke-linecap="round"/>
+        </svg>
+        <span class="brand-name">Greez</span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <a href="#explorer">Explorer</a>
+        <a href="#ppa">PPA Calculator</a>
+        <a href="#sources">Sources</a>
+        <a href="#access">Access</a>
+      </nav>
+
+      <a href="#access" class="nav-action">Request Export</a>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container hero-inner">
+        <p class="section-label">EU Post-Subsidy Asset Index</p>
+        <h1>Find European wind and solar sites rolling off subsidy.</h1>
+        <p class="hero-lead">
+          One clean registry of aging 0.5–50 MW plants across Germany, France, Spain, and Italy — already connected to the grid and ready for repowering, battery co-location, or acquisition.
+        </p>
+        <div class="hero-actions">
+          <a href="#explorer" class="btn btn-primary">Explore Registry</a>
+          <a href="#ppa" class="btn btn-secondary">PPA Calculator</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Explorer Preview -->
+    <section id="explorer" class="section section-explorer border-top">
+      <div class="container">
+        <div class="explorer-top">
+          <div>
+            <p class="section-label">Sample Registry Preview</p>
+            <h2>Expiring-tariff plants across 4 EU markets</h2>
+          </div>
+          <div class="explorer-metrics mono" id="explorer-metrics">
+            <span><strong>12</strong> sites</span>
+            <span class="metric-sep">/</span>
+            <span><strong>148.6 MW</strong> connected</span>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div class="filter-group" role="group" aria-label="Filter by country">
+            <button type="button" class="filter-btn is-active" data-filter="country" data-value="ALL">All</button>
+            <button type="button" class="filter-btn" data-filter="country" data-value="DE">DE</button>
+            <button type="button" class="filter-btn" data-filter="country" data-value="FR">FR</button>
+            <button type="button" class="filter-btn" data-filter="country" data-value="ES">ES</button>
+            <button type="button" class="filter-btn" data-filter="country" data-value="IT">IT</button>
+          </div>
+
+          <div class="filter-group" role="group" aria-label="Filter by technology">
+            <button type="button" class="filter-btn is-active" data-filter="tech" data-value="ALL">All Tech</button>
+            <button type="button" class="filter-btn" data-filter="tech" data-value="Wind">Wind</button>
+            <button type="button" class="filter-btn" data-filter="tech" data-value="Solar">Solar</button>
+          </div>
+
+          <div class="filter-group" role="group" aria-label="Filter by subsidy expiry">
+            <button type="button" class="filter-btn is-active" data-filter="expiry" data-value="ALL">Any Expiry</button>
+            <button type="button" class="filter-btn" data-filter="expiry" data-value="EXPIRED">Expired</button>
+            <button type="button" class="filter-btn" data-filter="expiry" data-value="2026-2027">2026–2027</button>
+            <button type="button" class="filter-btn" data-filter="expiry" data-value="2028-2030">2028–2030</button>
+          </div>
+
+          <div class="search-wrap">
+            <label for="site-search" class="sr-only">Search site, city, or operator</label>
+            <input id="site-search" type="search" placeholder="Search city, postcode, operator..." />
+          </div>
+        </div>
+
+        <div class="table-frame">
+          <div class="table-scroll">
+            <table class="asset-table">
+              <thead>
+                <tr>
+                  <th>Site / Operator</th>
+                  <th>Market</th>
+                  <th>Tech</th>
+                  <th class="num">Capacity</th>
+                  <th class="num">Built</th>
+                  <th class="num">Tariff End</th>
+                  <th>Grid Status</th>
+                </tr>
+              </thead>
+              <tbody id="asset-tbody"></tbody>
+            </table>
+          </div>
+
+          <div class="detail-bar" id="detail-bar" hidden>
+            <div class="detail-grid" id="detail-content"></div>
+            <div class="detail-actions">
+              <button type="button" class="btn btn-primary btn-sm" id="load-in-ppa">Estimate PPA</button>
+              <button type="button" class="detail-close" id="detail-close" aria-label="Close details">Close</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="explorer-note">
+          <span>Representative sample structured from official national registries (MaStR, ODRE, PRETOR, GSE). Click any row to inspect grid details.</span>
+          <button type="button" class="text-btn" id="export-csv">Download Sample CSV</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sub-10 MW PPA & Post-Subsidy Calculator -->
+    <section id="ppa" class="section border-top">
+      <div class="container">
+        <div class="section-head">
+          <p class="section-label">Fair-Value Benchmark</p>
+          <h2>Sub-10 MW PPA &amp; Post-Subsidy Calculator</h2>
+          <p class="muted-text">
+            Transparent pricing estimate for aging or mid-size EU wind and solar assets — showing forward baseload, capture discount, balancing costs, and battery uplift.
+          </p>
+        </div>
+
+        <div class="ppa-grid">
+          <form class="ppa-inputs" id="ppa-form" novalidate>
+            <div class="field">
+              <label for="ppa-country">Bidding Zone</label>
+              <select id="ppa-country">
+                <option value="DE">DE-LU — Germany / Luxembourg</option>
+                <option value="FR">FR — France</option>
+                <option value="ES">ES — Spain</option>
+                <option value="IT">IT — Italy</option>
+                <option value="NL">NL — Netherlands</option>
+              </select>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="ppa-tech">Technology</label>
+                <select id="ppa-tech">
+                  <option value="Wind">Onshore Wind</option>
+                  <option value="Solar">Solar PV</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="ppa-mw">Capacity (MW)</label>
+                <input id="ppa-mw" type="number" min="0.5" max="100" step="0.5" value="6.0" />
+              </div>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="ppa-term">PPA Term</label>
+                <select id="ppa-term">
+                  <option value="3">3 Years</option>
+                  <option value="5" selected>5 Years</option>
+                  <option value="10">10 Years</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="ppa-structure">Structure</label>
+                <select id="ppa-structure">
+                  <option value="pap" selected>Pay-as-Produced</option>
+                  <option value="baseload">Sleeved Baseload</option>
+                </select>
+              </div>
+            </div>
+
+            <p class="ppa-context" id="ppa-context">
+              Active preset: 6.0 MW Onshore Wind in DE-LU.
+            </p>
+          </form>
+
+          <div class="ppa-output">
+            <div class="ppa-headline-row">
+              <div class="ppa-kpi">
+                <span class="ppa-kpi-label">Indicative Fair PPA</span>
+                <span class="ppa-kpi-value mono" id="out-ppa-price">€63.8 / MWh</span>
+              </div>
+              <div class="ppa-kpi">
+                <span class="ppa-kpi-label">Est. Annual Revenue</span>
+                <span class="ppa-kpi-value mono" id="out-annual-rev">€804k / yr</span>
+              </div>
+            </div>
+
+            <table class="breakdown-table" aria-label="PPA price build-up">
+              <tbody>
+                <tr>
+                  <td>Forward Baseload Reference</td>
+                  <td class="num mono" id="out-baseload">€82.0 / MWh</td>
+                </tr>
+                <tr>
+                  <td>Capture &amp; Cannibalization Factor</td>
+                  <td class="num mono" id="out-capture">86% (-€11.5)</td>
+                </tr>
+                <tr>
+                  <td>Balancing, Profile &amp; Sleeving</td>
+                  <td class="num mono" id="out-balancing">-€4.2 / MWh</td>
+                </tr>
+                <tr>
+                  <td>Term Discount &amp; GoO Uplift</td>
+                  <td class="num mono" id="out-adj">-€2.5 / MWh</td>
+                </tr>
+                <tr class="row-total">
+                  <td>Est. Annual Generation</td>
+                  <td class="num mono" id="out-mwh">12,614 MWh / yr</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div class="compare-strip">
+              <div class="compare-cell">
+                <span>Fixed PPA</span>
+                <strong class="mono" id="cmp-ppa">€804k/yr</strong>
+              </div>
+              <div class="compare-cell">
+                <span>Merchant Spot</span>
+                <strong class="mono" id="cmp-spot">€852k/yr</strong>
+              </div>
+              <div class="compare-cell compare-cell-accent">
+                <span>Spot + BESS (Est.)</span>
+                <strong class="mono" id="cmp-bess">€954k/yr</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sources & Value -->
+    <section id="sources" class="section border-top">
+      <div class="container">
+        <div class="section-head">
+          <p class="section-label">How It Works</p>
+          <h2>Public registries, normalized into one table.</h2>
+        </div>
+
+        <div class="pillars-grid">
+          <article class="pillar">
+            <span class="pillar-index mono">01</span>
+            <h3>Official National Data</h3>
+            <p>
+              Built directly from public government plant registries: Germany (MaStR), France (ODRE), Spain (PRETOR), and Italy (GSE).
+            </p>
+          </article>
+
+          <article class="pillar">
+            <span class="pillar-index mono">02</span>
+            <h3>Live Grid Connections</h3>
+            <p>
+              Every 2005–2012 wind or solar park already holds an active grid hookup — the fastest route for repowering or battery co-location.
+            </p>
+          </article>
+
+          <article class="pillar">
+            <span class="pillar-index mono">03</span>
+            <h3>Direct CSV Exports</h3>
+            <p>
+              Filter by expiry year, capacity, region, and operator, then export clean spreadsheets without a five-figure enterprise subscription.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Access -->
+    <section id="access" class="section section-tinted border-top">
+      <div class="container contact-layout">
+        <div>
+          <p class="section-label">Early Access</p>
+          <h2>Need the full dataset for a region?</h2>
+          <p class="muted-text">
+            We are opening full country exports starting with Germany and France. Leave your email and target market.
+          </p>
+        </div>
+
+        <form class="notify-form" id="notify-form" novalidate>
+          <label for="email-input" class="sr-only">Work email address</label>
+          <div class="form-row">
+            <input
+              id="email-input"
+              name="email"
+              type="email"
+              placeholder="name@company.eu"
+              autocomplete="email"
+              required
+            />
+            <button type="submit" class="btn btn-primary">Request Access</button>
+          </div>
+          <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer border-top">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="brand-name-sm">Greez</span>
+        <span class="footer-sep" aria-hidden="true">/</span>
+        <span>European Post-Subsidy Asset Index</span>
+      </div>
+      <div class="footer-meta">
+        <span>DE · FR · ES · IT</span>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <span>&copy; 2026</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
