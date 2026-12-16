@@ -12,9 +12,15 @@
     query: "",
     selectedId: null,
     limit: PAGE_STEP,
+    view: "table",
   };
 
+  let mapInstance = null;
+  let markersLayer = null;
+
   const tbody = document.getElementById("asset-tbody");
+  const tableView = document.getElementById("table-view");
+  const mapView = document.getElementById("map-view");
   const metricsEl = document.getElementById("explorer-metrics");
   const registryMetaEl = document.getElementById("registry-meta");
   const detailBar = document.getElementById("detail-bar");
@@ -138,7 +144,92 @@
 
     const activeItem = rows.find((r) => r.id === state.selectedId) || null;
     renderDetail(activeItem);
+    if (state.view === "map") {
+      renderMap(rows);
+    }
   }
+
+  function ensureMap() {
+    if (mapInstance || typeof L === "undefined") return;
+    const container = document.getElementById("asset-map");
+    if (!container) return;
+    mapInstance = L.map(container, {
+      center: [49.2, 6.2],
+      zoom: 5,
+      scrollWheelZoom: false,
+    });
+    L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
+      attribution: "&copy; OpenStreetMap &copy; CARTO",
+      subdomains: "abcd",
+      maxZoom: 18,
+    }).addTo(mapInstance);
+    markersLayer = L.layerGroup().addTo(mapInstance);
+  }
+
+  function renderMap(rows) {
+    ensureMap();
+    if (!mapInstance || !markersLayer) return;
+    markersLayer.clearLayers();
+
+    const coords = [];
+    rows.forEach((item) => {
+      if (typeof item.lat !== "number" || typeof item.lon !== "number") return;
+      const isWind = item.tech === "Wind";
+      const radius = Math.max(4, Math.min(11, 3.5 + Math.sqrt(Number(item.mw || 1)) * 1.15));
+      const isSelected = item.id === state.selectedId;
+
+      const marker = L.circleMarker([item.lat, item.lon], {
+        radius: isSelected ? radius + 2 : radius,
+        color: isSelected ? "#0d2e1f" : "#ffffff",
+        weight: isSelected ? 2 : 1,
+        fillColor: isWind ? "#14452f" : "#3d7a5d",
+        fillOpacity: isSelected ? 0.95 : 0.78,
+      });
+
+      marker.bindPopup(`
+        <div class="map-pop-title">${esc(item.name)}</div>
+        <div class="map-pop-meta">${esc(item.region)} · ${esc(item.dso)}</div>
+        <div class="map-pop-mono">${Number(item.mw).toFixed(1)} MW ${esc(item.tech)} · Built ${esc(item.built)} · End ${esc(item.expiry)}</div>
+      `);
+
+      marker.on("click", () => {
+        state.selectedId = item.id;
+        renderDetail(item);
+      });
+
+      marker.addTo(markersLayer);
+      coords.push([item.lat, item.lon]);
+    });
+
+    if (coords.length > 0 && !state.selectedId) {
+      mapInstance.fitBounds(coords, { padding: [28, 28], maxZoom: 9 });
+    }
+  }
+
+  document.querySelectorAll(".view-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const targetView = btn.dataset.view;
+      state.view = targetView;
+      document.querySelectorAll(".view-btn").forEach((b) => {
+        b.classList.toggle("is-active", b === btn);
+      });
+
+      const isMap = targetView === "map";
+      if (tableView) tableView.hidden = isMap;
+      if (mapView) mapView.hidden = !isMap;
+      if (showMoreBtn && isMap) showMoreBtn.hidden = true;
+
+      if (isMap) {
+        ensureMap();
+        setTimeout(() => {
+          if (mapInstance) mapInstance.invalidateSize();
+          renderMap(getFiltered());
+        }, 40);
+      } else {
+        render();
+      }
+    });
+  });
 
   function fmtEuroK(amount) {
     if (amount >= 1_000_000) return `€${(amount / 1_000_000).toFixed(2)}M/yr`;

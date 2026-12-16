@@ -145,6 +145,10 @@ def fetch_germany_mastr(client: httpx.Client) -> list[dict[str, Any]]:
             voltage = clean_display_name(str(row.get("SpannungsebenenNamen") or "MV/HV"))
             name = clean_display_name(str(row.get("EinheitName") or f"{tech} {ort or plz}"))
             operator = clean_display_name(op_raw)
+            lat_raw = row.get("Breitengrad")
+            lon_raw = row.get("Laengengrad") or row.get("Längengrad")
+            lat = round(float(lat_raw), 4) if lat_raw not in (None, "") else None
+            lon = round(float(lon_raw), 4) if lon_raw not in (None, "") else None
 
             status_note = (
                 "Ü20 post-EEG · Repowering / BESS fit"
@@ -168,6 +172,8 @@ def fetch_germany_mastr(client: httpx.Client) -> list[dict[str, Any]]:
                     "voltage": voltage,
                     "source": "MaStR",
                     "note": status_note,
+                    "lat": lat,
+                    "lon": lon,
                 }
             )
             kept += 1
@@ -177,8 +183,32 @@ def fetch_germany_mastr(client: httpx.Client) -> list[dict[str, Any]]:
     return assets
 
 
+def fetch_france_commune_coords(client: httpx.Client) -> dict[str, tuple[float, float]]:
+    """Fetch official French commune centroids (INSEE code -> (lat, lon)) from geo.api.gouv.fr."""
+    print("Fetching official French commune coordinates (geo.api.gouv.fr)...", flush=True)
+    coords: dict[str, tuple[float, float]] = {}
+    try:
+        r = client.get(
+            "https://geo.api.gouv.fr/communes",
+            params={"fields": "code,centre"},
+            timeout=30.0,
+        )
+        r.raise_for_status()
+        for item in r.json():
+            code = item.get("code")
+            centre = item.get("centre") or {}
+            c = centre.get("coordinates")
+            if code and isinstance(c, list) and len(c) == 2:
+                coords[str(code)] = (round(float(c[1]), 4), round(float(c[0]), 4))
+        print(f"  Loaded {len(coords)} French commune centroids", flush=True)
+    except Exception as exc:
+        print(f"  WARN: Could not fetch FR commune coords: {exc}", flush=True)
+    return coords
+
+
 def fetch_france_odre(client: httpx.Client) -> list[dict[str, Any]]:
     print("Fetching live France ODRE registry...", flush=True)
+    fr_coords = fetch_france_commune_coords(client)
     assets: list[dict[str, Any]] = []
 
     queries = [
@@ -256,6 +286,7 @@ def fetch_france_odre(client: httpx.Client) -> list[dict[str, Any]]:
                 else f"{tariff_years}-yr OA/CRE ends {expiry_year} · {regime}"
             )
 
+            lat, lon = fr_coords.get(insee, (None, None))
             assets.append(
                 {
                     "id": site_id,
@@ -272,6 +303,8 @@ def fetch_france_odre(client: httpx.Client) -> list[dict[str, Any]]:
                     "voltage": voltage,
                     "source": "ODRE",
                     "note": note,
+                    "lat": lat,
+                    "lon": lon,
                 }
             )
 
