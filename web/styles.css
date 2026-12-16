@@ -418,6 +418,10 @@ h2 {
   z-index: 1;
 }
 
+.asset-map .leaflet-tile-pane {
+  filter: grayscale(82%) contrast(92%) brightness(105%);
+}
+
 .map-legend {
   display: flex;
   align-items: center;
