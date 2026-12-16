@@ -446,10 +446,13 @@
 
       if (countrySelect && ASSETS.length) {
         const COUNTRY_NAMES = {
-          DE: "Germany", FR: "France", ES: "Spain", IT: "Italy", PT: "Portugal",
-          CZ: "Czechia", PL: "Poland", NL: "Netherlands", GR: "Greece", RO: "Romania",
-          IE: "Ireland", DK: "Denmark", BG: "Bulgaria", BE: "Belgium", EE: "Estonia",
-          FI: "Finland", SE: "Sweden", HU: "Hungary", AT: "Austria", SK: "Slovakia",
+          DE: "Germany", FR: "France", UK: "United Kingdom", ES: "Spain", IT: "Italy",
+          PT: "Portugal", CZ: "Czechia", PL: "Poland", NL: "Netherlands", GR: "Greece",
+          RO: "Romania", IE: "Ireland", DK: "Denmark", BG: "Bulgaria", BE: "Belgium",
+          EE: "Estonia", FI: "Finland", SE: "Sweden", HU: "Hungary", AT: "Austria",
+          SK: "Slovakia", CH: "Switzerland", NO: "Norway", HR: "Croatia", SI: "Slovenia",
+          RS: "Serbia", BA: "Bosnia & Herzegovina", ME: "Montenegro", MK: "North Macedonia",
+          AL: "Albania", LT: "Lithuania", LV: "Latvia", LU: "Luxembourg", CY: "Cyprus",
         };
         const counts = {};
         ASSETS.forEach((a) => { counts[a.country] = (counts[a.country] || 0) + 1; });

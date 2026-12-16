@@ -63,6 +63,7 @@ SMARD_MARKETS = {
 WRI_EU_MAP = {
     "ESP": ("ES", "Spain", 20),
     "ITA": ("IT", "Italy", 20),
+    "GBR": ("UK", "United Kingdom", 15),
     "PRT": ("PT", "Portugal", 20),
     "CZE": ("CZ", "Czechia", 20),
     "POL": ("PL", "Poland", 15),
@@ -79,6 +80,19 @@ WRI_EU_MAP = {
     "HUN": ("HU", "Hungary", 15),
     "AUT": ("AT", "Austria", 13),
     "SVK": ("SK", "Slovakia", 15),
+    "CHE": ("CH", "Switzerland", 20),
+    "NOR": ("NO", "Norway", 15),
+    "HRV": ("HR", "Croatia", 14),
+    "SVN": ("SI", "Slovenia", 15),
+    "SRB": ("RS", "Serbia", 12),
+    "BIH": ("BA", "Bosnia & Herzegovina", 12),
+    "MNE": ("ME", "Montenegro", 12),
+    "MKD": ("MK", "North Macedonia", 15),
+    "ALB": ("AL", "Albania", 15),
+    "LTU": ("LT", "Lithuania", 12),
+    "LVA": ("LV", "Latvia", 10),
+    "LUX": ("LU", "Luxembourg", 15),
+    "CYP": ("CY", "Cyprus", 20),
 }
 
 
