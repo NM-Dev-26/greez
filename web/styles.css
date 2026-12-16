@@ -458,11 +458,34 @@ h2 {
 }
 
 .map-legend .dot-wind {
-  background: var(--green-800);
+  background: #14452f;
 }
 
 .map-legend .dot-solar {
-  background: var(--green-500);
+  background: #c88a1e;
+}
+
+.map-legend .dot-hydro {
+  background: #1f5f8b;
+}
+
+.map-legend .dot-storage {
+  background: #6d3b7a;
+}
+
+.tech-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.tech-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
 }
 
 .map-legend-hint {

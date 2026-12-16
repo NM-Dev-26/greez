@@ -106,6 +106,18 @@ class GreezHandler(http.server.SimpleHTTPRequestHandler):
             self.wfile.write(body)
             return
 
+        if clean_path == "/sitemap.xml":
+            sitemap_path = os.path.join(WEB_DIR, "sitemap.xml")
+            if os.path.isfile(sitemap_path):
+                data = open(sitemap_path, "rb").read()
+                self.send_response(200)
+                self.send_header("Content-Type", "application/xml; charset=utf-8")
+                self.send_header("Content-Length", str(len(data)))
+                self.send_header("Cache-Control", "public, max-age=300")
+                self.end_headers()
+                self.wfile.write(data)
+                return
+
         if clean_path in CLEAN_ROUTES:
             self.path = CLEAN_ROUTES[clean_path] + (f"?{parsed.query}" if parsed.query else "")
 
@@ -149,7 +161,7 @@ class GreezHandler(http.server.SimpleHTTPRequestHandler):
 
 if __name__ == "__main__":
     init_db()
-    socketserver.TCPServer.allow_reuse_address = True
-    with socketserver.TCPServer(("0.0.0.0", PORT), GreezHandler) as httpd:
-        print(f"Greez serving {WEB_DIR} on 0.0.0.0:{PORT}", flush=True)
+    http.server.ThreadingHTTPServer.allow_reuse_address = True
+    with http.server.ThreadingHTTPServer(("0.0.0.0", PORT), GreezHandler) as httpd:
+        print(f"Greez serving {WEB_DIR} on 0.0.0.0:{PORT} (threaded)", flush=True)
         httpd.serve_forever()

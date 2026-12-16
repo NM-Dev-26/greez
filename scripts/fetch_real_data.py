@@ -107,14 +107,16 @@ def fetch_germany_mastr(client: httpx.Client) -> list[dict[str, Any]]:
     in_betrieb = _resolve_enum(schema, status_col, "In Betrieb")
     wind_id = _resolve_enum(schema, energy_col, "Wind")
     solar_id = _resolve_enum(schema, energy_col, "Solare Strahlungsenergie")
+    storage_id = _resolve_enum(schema, energy_col, "Speicher")
 
     assets: list[dict[str, Any]] = []
     cohorts = [
-        ("Wind", wind_id, 2000, 140),
-        ("Solar", solar_id, 1000, 140),
+        ("Wind", wind_id, 2000, 2004, 2010, 140),
+        ("Solar", solar_id, 1000, 2004, 2010, 140),
+        ("Storage", storage_id, 1000, 2010, 2026, 120),
     ]
 
-    for tech, energy_id, min_kw, max_keep in cohorts:
+    for tech, energy_id, min_kw, min_yr, max_yr, max_keep in cohorts:
         filter_expr = (
             f"{status_col}~eq~'{in_betrieb}'"
             f"~and~{energy_col}~eq~'{energy_id}'"
@@ -142,8 +144,11 @@ def fetch_germany_mastr(client: httpx.Client) -> list[dict[str, Any]]:
             if not is_corporate_entity(op_raw):
                 continue
 
-            comm_date = parse_mastr_date(row.get("InbetriebnahmeDatum"))
-            if not comm_date or not (2004 <= comm_date.year <= 2010):
+            try:
+                comm_date = parse_mastr_date(row.get("InbetriebnahmeDatum"))
+            except (OSError, ValueError, OverflowError):
+                comm_date = None
+            if not comm_date or not (min_yr <= comm_date.year <= max_yr):
                 continue
 
             kw = float(row.get("Nettonennleistung") or row.get("Bruttoleistung") or 0)
@@ -152,7 +157,7 @@ def fetch_germany_mastr(client: httpx.Client) -> list[dict[str, Any]]:
                 continue
 
             seen_ids.add(mastr_id)
-            expiry_year = comm_date.year + 20
+            expiry_year = None if tech == "Storage" else comm_date.year + 20
             plz = (row.get("Plz") or "").strip()
             ort = (row.get("Ort") or "").strip()
             land = (row.get("Bundesland") or "").strip()
@@ -169,11 +174,12 @@ def fetch_germany_mastr(client: httpx.Client) -> list[dict[str, Any]]:
             lat = round(float(lat_raw), 4) if lat_raw not in (None, "") else None
             lon = round(float(lon_raw), 4) if lon_raw not in (None, "") else None
 
-            status_note = (
-                "Ü20 post-EEG · Repowering / BESS fit"
-                if expiry_year <= 2026
-                else f"EEG 20-yr ends {expiry_year} · Active grid hookup"
-            )
+            if tech == "Storage":
+                status_note = "Active BESS · Grid arbitrage / FCR / aFRR"
+            elif expiry_year and expiry_year <= 2026:
+                status_note = "Ü20 post-EEG · Repowering / BESS fit"
+            else:
+                status_note = f"EEG 20-yr ends {expiry_year} · Active grid hookup"
 
             assets.append(
                 {
@@ -227,17 +233,20 @@ def fetch_france_odre(client: httpx.Client) -> list[dict[str, Any]]:
     queries = [
         ("Wind", "Eolien", 15, "2006-01-01", "2015-12-31"),
         ("Solar", "Solaire", 20, "2006-01-01", "2011-12-31"),
+        ("Hydro", "Hydraulique", None, "1950-01-01", "2020-12-31"),
+        ("Storage", "Stockage non hydraulique", None, "2010-01-01", "2026-12-31"),
     ]
 
     for tech, filiere, tariff_years, start_d, end_d in queries:
-        where_clause = (
-            f"filiere = '{filiere}' "
-            f"and puismaxinstallee >= 1000 "
-            f"and datemiseenservice_date >= '{start_d}' "
-            f"and datemiseenservice_date <= '{end_d}'"
-        )
+        where_clause = f"filiere = '{filiere}' and puismaxinstallee >= 1000"
+        if tech in ("Wind", "Solar"):
+            where_clause += (
+                f" and datemiseenservice_date >= '{start_d}'"
+                f" and datemiseenservice_date <= '{end_d}'"
+            )
         all_rows: list[dict[str, Any]] = []
-        for offset in (0, 100):
+        offsets = (0, 100) if tech in ("Wind", "Solar") else (0,)
+        for offset in offsets:
             resp = client.get(
                 ODRE_URL,
                 params={
@@ -264,11 +273,13 @@ def fetch_france_odre(client: httpx.Client) -> list[dict[str, Any]]:
             dept = (r.get("departement") or "").strip()
             insee = (r.get("codeinseecommune") or "").strip()
             comm_raw = (r.get("datemiseenservice_date") or r.get("datemiseenservice") or "").strip()
-            if not comm_raw or len(comm_raw) < 4:
-                continue
-            try:
-                built_year = int(comm_raw[:4])
-            except ValueError:
+            built_year = None
+            if comm_raw and len(comm_raw) >= 4:
+                try:
+                    built_year = int(comm_raw[:4])
+                except ValueError:
+                    built_year = None
+            if tech in ("Wind", "Solar") and built_year is None:
                 continue
 
             kw = float(r.get("puismaxinstallee") or 0)
@@ -276,12 +287,12 @@ def fetch_france_odre(client: httpx.Client) -> list[dict[str, Any]]:
             if mw < 1.0:
                 continue
 
-            site_id = f"ODRE-{insee or 'FR'}-{built_year}-{int(kw)}"
+            site_id = f"ODRE-{tech[:1]}-{insee or 'FR'}-{built_year or 0}-{int(kw)}"
             if site_id in seen:
                 continue
             seen.add(site_id)
 
-            expiry_year = built_year + tariff_years
+            expiry_year = (built_year + tariff_years) if (built_year and tariff_years) else None
             dso = (r.get("gestionnaire") or "Enedis / RTE").strip()
             poste = (r.get("postesource") or "").strip()
             if poste:
@@ -292,11 +303,14 @@ def fetch_france_odre(client: httpx.Client) -> list[dict[str, Any]]:
             loc = ", ".join(x for x in [commune, region_name or dept] if x) or "France"
             lat, lon = fr_coords.get(insee, (None, None))
 
-            note = (
-                f"{tariff_years}-yr OA/CRE ended {expiry_year} · Post-subsidy PPA / BESS"
-                if expiry_year <= 2026
-                else f"{tariff_years}-yr OA/CRE ends {expiry_year} · {regime}"
-            )
+            if tech == "Storage":
+                note = f"Active French BESS · {regime}"
+            elif tech == "Hydro":
+                note = f"French hydropower · {regime}"
+            elif expiry_year and expiry_year <= 2026:
+                note = f"{tariff_years}-yr OA/CRE ended {expiry_year} · Post-subsidy PPA / BESS"
+            else:
+                note = f"{tariff_years}-yr OA/CRE ends {expiry_year} · {regime}"
 
             assets.append(
                 {
@@ -333,7 +347,7 @@ def fetch_wri_pan_eu(client: httpx.Client) -> list[dict[str, Any]]:
         if iso3 not in WRI_EU_MAP:
             continue
         fuel = (row.get("primary_fuel") or "").strip()
-        if fuel not in ("Wind", "Solar"):
+        if fuel not in ("Wind", "Solar", "Hydro", "Storage"):
             continue
         try:
             mw = round(float(row.get("capacity_mw") or 0), 2)
@@ -351,8 +365,9 @@ def fetch_wri_pan_eu(client: httpx.Client) -> list[dict[str, Any]]:
         if raw_year:
             try:
                 built_year = int(round(float(raw_year)))
-                if 1990 <= built_year <= 2022:
-                    expiry_year = built_year + tariff_years
+                if 1940 <= built_year <= 2024:
+                    if fuel in ("Wind", "Solar") and built_year >= 1995:
+                        expiry_year = built_year + tariff_years
                 else:
                     built_year = None
             except ValueError:
@@ -363,7 +378,11 @@ def fetch_wri_pan_eu(client: httpx.Client) -> list[dict[str, Any]]:
         gppd_id = (row.get("gppd_idnr") or f"WRI-{iso2}-{len(by_country.get(iso2, []))}").strip()
         src_note = (row.get("source") or "National Registry").strip()
 
-        if expiry_year and expiry_year <= 2026:
+        if fuel == "Storage":
+            note = f"Utility-scale battery / storage · {src_note}"
+        elif fuel == "Hydro":
+            note = f"Hydropower asset · {src_note}"
+        elif expiry_year and expiry_year <= 2026:
             note = f"Post-subsidy ({tariff_years}-yr window) · Repowering / BESS"
         elif expiry_year:
             note = f"Est. tariff end {expiry_year} · {src_note}"

@@ -89,6 +89,13 @@
     detailBar.hidden = false;
   }
 
+  const TECH_COLORS = {
+    Wind: "#14452f",
+    Solar: "#c88a1e",
+    Hydro: "#1f5f8b",
+    Storage: "#6d3b7a",
+  };
+
   function render() {
     const rows = getFiltered();
     const totalMw = rows.reduce((sum, r) => sum + Number(r.mw || 0), 0);
@@ -125,7 +132,7 @@
               <span class="site-sub">${esc(item.operator)} · ${esc(item.region)}</span>
             </td>
             <td><span class="country-code">${esc(item.country)}</span></td>
-            <td>${esc(item.tech)}</td>
+            <td><span class="tech-cell"><i class="tech-dot" style="background:${TECH_COLORS[item.tech] || "#14452f"}"></i>${esc(item.tech)}</span></td>
             <td class="num mono">${Number(item.mw).toFixed(1)} MW</td>
             <td class="num mono">${esc(builtLabel)}</td>
             <td class="num mono">${esc(expLabel)}</td>
@@ -177,16 +184,16 @@
     const coords = [];
     rows.forEach((item) => {
       if (typeof item.lat !== "number" || typeof item.lon !== "number") return;
-      const isWind = item.tech === "Wind";
-      const radius = Math.max(4, Math.min(11, 3.5 + Math.sqrt(Number(item.mw || 1)) * 1.15));
+      const color = TECH_COLORS[item.tech] || "#14452f";
+      const radius = Math.max(4, Math.min(11, 3.5 + Math.sqrt(Number(item.mw || 1)) * 0.95));
       const isSelected = item.id === state.selectedId;
 
       const marker = L.circleMarker([item.lat, item.lon], {
         radius: isSelected ? radius + 2 : radius,
-        color: isSelected ? "#0d2e1f" : "#ffffff",
+        color: isSelected ? "#111814" : "#ffffff",
         weight: isSelected ? 2 : 1,
-        fillColor: isWind ? "#14452f" : "#3d7a5d",
-        fillOpacity: isSelected ? 0.95 : 0.78,
+        fillColor: color,
+        fillOpacity: isSelected ? 0.96 : 0.82,
       });
 
       marker.bindPopup(`

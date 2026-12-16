@@ -29,7 +29,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <link rel="stylesheet" href="styles.css?v=6" />
+  <link rel="stylesheet" href="styles.css?v=8" />
 </head>
 <body>
   <header class="site-header">
@@ -75,7 +75,7 @@
         <div class="explorer-top">
           <div>
             <p class="section-label">Live Pan-European Registry</p>
-            <h2>Wind &amp; solar plants across Europe</h2>
+            <h2>Wind, solar, hydro &amp; storage across Europe</h2>
           </div>
           <div class="explorer-metrics mono" id="explorer-metrics">
             <span>Loading live EU registry...</span>
@@ -91,9 +91,11 @@
           </div>
 
           <div class="filter-group" role="group" aria-label="Filter by technology">
-            <button type="button" class="filter-btn is-active" data-filter="tech" data-value="ALL">All Tech</button>
+            <button type="button" class="filter-btn is-active" data-filter="tech" data-value="ALL">All</button>
             <button type="button" class="filter-btn" data-filter="tech" data-value="Wind">Wind</button>
             <button type="button" class="filter-btn" data-filter="tech" data-value="Solar">Solar</button>
+            <button type="button" class="filter-btn" data-filter="tech" data-value="Hydro">Hydro</button>
+            <button type="button" class="filter-btn" data-filter="tech" data-value="Storage">Storage</button>
           </div>
 
           <div class="filter-group" role="group" aria-label="Filter by subsidy expiry">
@@ -137,6 +139,8 @@
             <div class="map-legend">
               <span><i class="dot dot-wind"></i> Wind</span>
               <span><i class="dot dot-solar"></i> Solar</span>
+              <span><i class="dot dot-hydro"></i> Hydro</span>
+              <span><i class="dot dot-storage"></i> Storage (BESS)</span>
               <span class="map-legend-hint">Marker size reflects MW · Click any site for grid details</span>
             </div>
           </div>
@@ -246,6 +250,6 @@
   </footer>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-  <script src="app.js?v=7"></script>
+  <script src="app.js?v=8"></script>
 </body>
 </html>
