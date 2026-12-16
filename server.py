@@ -4,6 +4,7 @@ import os
 import socketserver
 import sqlite3
 from datetime import datetime, timezone
+from urllib.parse import urlsplit
 
 PORT = int(os.environ.get("PORT", "8000"))
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -11,6 +12,13 @@ WEB_DIR = os.path.join(BASE_DIR, "web")
 DATA_DIR = os.environ.get("DATA_DIR", "/data" if os.path.isdir("/data") else BASE_DIR)
 DB_PATH = os.path.join(DATA_DIR, "greez.db")
 ADMIN_TOKEN = os.environ.get("ADMIN_TOKEN", "")
+
+CLEAN_ROUTES = {
+    "/post-subsidy": "/post-subsidy.html",
+    "/ppa-calculator": "/ppa-calculator.html",
+    "/curtailment-audit": "/curtailment-audit.html",
+    "/bess-siting": "/bess-siting.html",
+}
 
 
 def init_db() -> None:
@@ -21,26 +29,37 @@ def init_db() -> None:
             CREATE TABLE IF NOT EXISTS inquiries (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 email TEXT NOT NULL,
+                use_case TEXT DEFAULT 'general',
+                note TEXT DEFAULT '',
                 ip TEXT,
                 user_agent TEXT,
                 created_at TEXT NOT NULL
             )
             """
         )
+        # Safe migration for existing tables created before use_case/note columns
+        for col_sql in (
+            "ALTER TABLE inquiries ADD COLUMN use_case TEXT DEFAULT 'general'",
+            "ALTER TABLE inquiries ADD COLUMN note TEXT DEFAULT ''",
+        ):
+            try:
+                conn.execute(col_sql)
+            except sqlite3.OperationalError:
+                pass
         conn.commit()
     print(f"Greez SQLite DB ready at {DB_PATH}", flush=True)
 
 
-def save_inquiry(email: str, ip: str, user_agent: str) -> int:
+def save_inquiry(email: str, use_case: str, note: str, ip: str, user_agent: str) -> int:
     ts = datetime.now(timezone.utc).isoformat()
     with sqlite3.connect(DB_PATH) as conn:
         cur = conn.execute(
-            "INSERT INTO inquiries (email, ip, user_agent, created_at) VALUES (?, ?, ?, ?)",
-            (email, ip, user_agent, ts),
+            "INSERT INTO inquiries (email, use_case, note, ip, user_agent, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+            (email, use_case, note, ip, user_agent, ts),
         )
         conn.commit()
         row_id = cur.lastrowid
-    print(f"[INQUIRY #{row_id}] {ts} {email}", flush=True)
+    print(f"[INQUIRY #{row_id}] {ts} [{use_case}] {email} {note}", flush=True)
     return int(row_id or 0)
 
 
@@ -48,7 +67,7 @@ def list_inquiries(limit: int = 200) -> list[dict]:
     with sqlite3.connect(DB_PATH) as conn:
         conn.row_factory = sqlite3.Row
         rows = conn.execute(
-            "SELECT id, email, ip, user_agent, created_at FROM inquiries ORDER BY id DESC LIMIT ?",
+            "SELECT id, email, use_case, note, ip, user_agent, created_at FROM inquiries ORDER BY id DESC LIMIT ?",
             (limit,),
         ).fetchall()
     return [dict(r) for r in rows]
@@ -68,7 +87,10 @@ class GreezHandler(http.server.SimpleHTTPRequestHandler):
         super().end_headers()
 
     def do_GET(self):
-        if self.path.startswith("/api/inquiries"):
+        parsed = urlsplit(self.path)
+        clean_path = parsed.path.rstrip("/") or "/"
+
+        if clean_path == "/api/inquiries":
             auth = self.headers.get("Authorization", "")
             if not ADMIN_TOKEN or auth != f"Bearer {ADMIN_TOKEN}":
                 self.send_response(401)
@@ -83,6 +105,10 @@ class GreezHandler(http.server.SimpleHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(body)
             return
+
+        if clean_path in CLEAN_ROUTES:
+            self.path = CLEAN_ROUTES[clean_path] + (f"?{parsed.query}" if parsed.query else "")
+
         super().do_GET()
 
     def do_POST(self):
@@ -94,6 +120,9 @@ class GreezHandler(http.server.SimpleHTTPRequestHandler):
             raw = self.rfile.read(min(length, 4096)).decode("utf-8")
             payload = json.loads(raw or "{}")
             email = str(payload.get("email", "")).strip()
+            use_case = str(payload.get("use_case", "general")).strip()[:64] or "general"
+            note = str(payload.get("note", "")).strip()[:300]
+
             if "@" not in email or "." not in email:
                 self.send_response(400)
                 self.send_header("Content-Type", "application/json")
@@ -103,7 +132,7 @@ class GreezHandler(http.server.SimpleHTTPRequestHandler):
 
             ip = (self.headers.get("X-Forwarded-For") or self.client_address[0] or "").split(",")[0].strip()
             ua = (self.headers.get("User-Agent") or "")[:200]
-            row_id = save_inquiry(email, ip, ua)
+            row_id = save_inquiry(email, use_case, note, ip, ua)
 
             body = json.dumps({"ok": True, "id": row_id}).encode("utf-8")
             self.send_response(200)

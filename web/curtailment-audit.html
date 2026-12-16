@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Curtailment &amp; Negative-Price Loss Auditor (EU) — Greez</title>
+  <meta name="description" content="Audit revenue lost to negative wholesale electricity prices and verify DSO Redispatch 2.0 curtailment payouts for European solar and wind plants." />
+  <link rel="canonical" href="https://greez.eu/curtailment-audit" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://greez.eu/curtailment-audit" />
+  <meta property="og:title" content="Curtailment &amp; Negative-Price Loss Auditor — Greez" />
+  <meta property="og:description" content="Independent verification of negative-price losses and curtailment payouts against official SMARD &amp; TSO logs." />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="/" class="brand" aria-label="Greez Home">
+        <svg class="brand-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <rect width="32" height="32" rx="7" fill="#14452F"/>
+          <path d="M22.5 11.4A8 8 0 1 0 23.8 17.5H16.5" stroke="#FFFFFF" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="brand-name">Greez</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="/post-subsidy">Post-Subsidy</a>
+        <a href="/ppa-calculator">PPA Valuation</a>
+        <a href="/curtailment-audit">Curtailment Audit</a>
+        <a href="/bess-siting">BESS Siting</a>
+      </nav>
+      <a href="#request" class="nav-action">Join Pilot</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-inner">
+        <p class="section-label">Use Case 03 · Settlement &amp; Loss Audit</p>
+        <h1>Verify every euro lost to negative prices and curtailment.</h1>
+        <p class="hero-lead">
+          European solar and wind assets now face 300–500+ negative-price hours per year alongside frequent grid curtailment. Independently check your 15-minute meter data and monthly settlement statements against official spot and Redispatch logs.
+        </p>
+        <div class="hero-actions">
+          <a href="#request" class="btn btn-primary">Request Pilot Audit</a>
+          <a href="/#ppa" class="btn btn-secondary">Check Market Prices</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-tinted border-top">
+      <div class="container">
+        <div class="stat-strip">
+          <div class="stat-box">
+            <span>DE-LU Negative Hours (12m)</span>
+            <strong class="mono" data-live-stat="de_neg">462 hrs</strong>
+          </div>
+          <div class="stat-box">
+            <span>FR Negative Hours (12m)</span>
+            <strong class="mono" data-live-stat="fr_neg">517 hrs</strong>
+          </div>
+          <div class="stat-box">
+            <span>BE Negative Hours (12m)</span>
+            <strong class="mono" data-live-stat="be_neg">300 hrs</strong>
+          </div>
+          <div class="stat-box">
+            <span>AT Negative Hours (12m)</span>
+            <strong class="mono" data-live-stat="at_neg">252 hrs</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section border-top">
+      <div class="container">
+        <div class="section-head">
+          <p class="section-label">Audit Workflow</p>
+          <h2>Built for asset owners, EPCs, and direct-marketing clients.</h2>
+        </div>
+        <div class="pillars-grid">
+          <article class="pillar">
+            <span class="pillar-index mono">01</span>
+            <h3>Negative-Price Revenue Check</h3>
+            <p>Matches 15-minute generation against SMARD/ENTSO-E spot prices and statutory §51 EEG / CRE negative-price suspension rules.</p>
+          </article>
+          <article class="pillar">
+            <span class="pillar-index mono">02</span>
+            <h3>Curtailment Payout Verification</h3>
+            <p>Flags underpayments and missing Redispatch 2.0 / DSO curtailment compensation lines on monthly settlement PDFs.</p>
+          </article>
+          <article class="pillar">
+            <span class="pillar-index mono">03</span>
+            <h3>Battery Payback Proof</h3>
+            <p>Turns actual historical negative-price and curtailment losses into a clean, bankable BESS sizing and payback report.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="request" class="section section-tinted border-top">
+      <div class="container contact-layout">
+        <div>
+          <p class="section-label">Pilot Access</p>
+          <h2>Want an independent audit of a plant?</h2>
+          <p class="muted-text">
+            We are onboarding initial commercial solar and wind operators in Germany and France. Leave your email below.
+          </p>
+        </div>
+        <form class="notify-form" id="notify-form" data-use-case="curtailment-audit" novalidate>
+          <div class="form-stack">
+            <label for="email-input" class="sr-only">Work email</label>
+            <input id="email-input" type="email" placeholder="name@company.eu" autocomplete="email" required />
+            <label for="note-input" class="sr-only">Portfolio details (optional)</label>
+            <input id="note-input" type="text" placeholder="Optional: e.g. 2 MW commercial rooftop PV in Bavaria" />
+            <button type="submit" class="btn btn-primary">Request Pilot Audit</button>
+          </div>
+          <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer border-top">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <a href="/" class="brand-name-sm">Greez</a>
+        <span class="footer-sep">/</span>
+        <span>Curtailment &amp; Loss Auditor</span>
+      </div>
+      <div class="footer-meta">
+        <a href="/">Home</a>
+        <span class="footer-sep">·</span>
+        <span>&copy; 2026</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/usecase.js"></script>
+</body>
+</html>

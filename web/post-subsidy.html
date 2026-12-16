@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Post-Subsidy Wind &amp; Solar Registry (DE &amp; FR) — Greez</title>
+  <meta name="description" content="Search aging 2004–2012 European wind and solar plants rolling off EEG and OA/CRE tariffs across Germany (MaStR) and France (ODRE)." />
+  <link rel="canonical" href="https://greez.eu/post-subsidy" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://greez.eu/post-subsidy" />
+  <meta property="og:title" content="Post-Subsidy Wind &amp; Solar Registry — Greez" />
+  <meta property="og:description" content="Identify aging German and French wind &amp; solar assets exiting 15–20 year feed-in tariffs with active grid connections." />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="/" class="brand" aria-label="Greez Home">
+        <svg class="brand-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <rect width="32" height="32" rx="7" fill="#14452F"/>
+          <path d="M22.5 11.4A8 8 0 1 0 23.8 17.5H16.5" stroke="#FFFFFF" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="brand-name">Greez</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="/#explorer">Live Explorer</a>
+        <a href="/ppa-calculator">PPA Valuation</a>
+        <a href="/curtailment-audit">Curtailment Audit</a>
+        <a href="/bess-siting">BESS Siting</a>
+      </nav>
+      <a href="#request" class="nav-action">Request Export</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-inner">
+        <p class="section-label">Use Case 01 · Post-Subsidy Assets</p>
+        <h1>European wind and solar plants exiting 15–20 year tariffs.</h1>
+        <p class="hero-lead">
+          Structured directly from Germany’s MaStR and France’s ODRE registries — giving M&amp;A teams, repowering developers, and direct marketers clean plant-level records without manual portal scraping.
+        </p>
+        <div class="hero-actions">
+          <a href="#request" class="btn btn-primary">Request Full Country Export</a>
+          <a href="/#explorer" class="btn btn-secondary">Open Live Explorer</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-tinted border-top">
+      <div class="container">
+        <div class="stat-strip">
+          <div class="stat-box">
+            <span>Indexed Plants</span>
+            <strong class="mono" data-live-stat="total_assets">577</strong>
+          </div>
+          <div class="stat-box">
+            <span>Connected Capacity</span>
+            <strong class="mono" data-live-stat="total_mw">3,825 MW</strong>
+          </div>
+          <div class="stat-box">
+            <span>Germany (MaStR)</span>
+            <strong class="mono" data-live-stat="de_count">207</strong>
+          </div>
+          <div class="stat-box">
+            <span>France (ODRE)</span>
+            <strong class="mono" data-live-stat="fr_count">370</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section border-top">
+      <div class="container">
+        <div class="section-head">
+          <p class="section-label">What You Get</p>
+          <h2>Clean plant-level deal flow, ready for Excel or CRM.</h2>
+        </div>
+        <div class="pillars-grid">
+          <article class="pillar">
+            <span class="pillar-index mono">01</span>
+            <h3>Exact Expiry Windows</h3>
+            <p>Commissioning dates mapped to statutory 20-year German EEG (Ü20) and 15/20-year French OA/CRE tariff expiration windows.</p>
+          </article>
+          <article class="pillar">
+            <span class="pillar-index mono">02</span>
+            <h3>Corporate Operators &amp; DSOs</h3>
+            <p>Filtered to commercial legal entities with registered grid operators, voltage levels, and French <em>poste source</em> substations.</p>
+          </article>
+          <article class="pillar">
+            <span class="pillar-index mono">03</span>
+            <h3>Expansion on Demand</h3>
+            <p>Need full national pulls beyond the live web preview — or Spain (PRETOR) and Italy (GSE) added next? Request your target region below.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="request" class="section section-tinted border-top">
+      <div class="container contact-layout">
+        <div>
+          <p class="section-label">Request Dataset</p>
+          <h2>Get the full post-subsidy export.</h2>
+          <p class="muted-text">
+            Leave your work email and tell us which country, MW range, or expiry window you are targeting.
+          </p>
+        </div>
+        <form class="notify-form" id="notify-form" data-use-case="post-subsidy" novalidate>
+          <div class="form-stack">
+            <label for="email-input" class="sr-only">Work email</label>
+            <input id="email-input" type="email" placeholder="name@company.eu" autocomplete="email" required />
+            <label for="note-input" class="sr-only">Target country or criteria (optional)</label>
+            <input id="note-input" type="text" placeholder="Optional: e.g. DE + FR wind > 5 MW expiring 2026–2028" />
+            <button type="submit" class="btn btn-primary">Request Export</button>
+          </div>
+          <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer border-top">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <a href="/" class="brand-name-sm">Greez</a>
+        <span class="footer-sep">/</span>
+        <span>Post-Subsidy Registry</span>
+      </div>
+      <div class="footer-meta">
+        <a href="/">Home</a>
+        <span class="footer-sep">·</span>
+        <span>&copy; 2026</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/usecase.js"></script>
+</body>
+</html>

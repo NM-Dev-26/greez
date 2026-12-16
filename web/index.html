@@ -33,11 +33,10 @@
 <body>
   <header class="site-header">
     <div class="container header-inner">
-      <a href="#" class="brand" aria-label="Greez Home">
-        <svg class="brand-mark" viewBox="0 0 28 28" fill="none" aria-hidden="true">
-          <rect width="28" height="28" rx="5" fill="#14452F"/>
-          <path d="M6.5 19.5C9.8 19.5 11.8 12.5 15 12.5C18.2 12.5 19.2 8.5 21.5 8.5" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
-          <line x1="6.5" y1="19.5" x2="21.5" y2="19.5" stroke="#8FB8A4" stroke-width="1.4" stroke-linecap="round"/>
+      <a href="/" class="brand" aria-label="Greez Home">
+        <svg class="brand-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <rect width="32" height="32" rx="7" fill="#14452F"/>
+          <path d="M22.5 11.4A8 8 0 1 0 23.8 17.5H16.5" stroke="#FFFFFF" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
         <span class="brand-name">Greez</span>
       </a>
@@ -45,7 +44,7 @@
       <nav class="site-nav" aria-label="Primary">
         <a href="#explorer">Explorer</a>
         <a href="#ppa">PPA Calculator</a>
-        <a href="#sources">Sources</a>
+        <a href="#use-cases">Use Cases</a>
         <a href="#access">Access</a>
       </nav>
 
@@ -269,38 +268,42 @@
       </div>
     </section>
 
-    <!-- Sources & Value -->
-    <section id="sources" class="section border-top">
+    <!-- Use Cases -->
+    <section id="use-cases" class="section border-top">
       <div class="container">
         <div class="section-head">
-          <p class="section-label">How It Works</p>
-          <h2>Public registries, normalized into one table.</h2>
+          <p class="section-label">Use Cases</p>
+          <h2>Built for four concrete EU renewables workflows.</h2>
         </div>
 
-        <div class="pillars-grid">
-          <article class="pillar">
+        <div class="usecase-grid">
+          <a href="/post-subsidy" class="usecase-card">
             <span class="pillar-index mono">01</span>
-            <h3>Official National Data</h3>
-            <p>
-              Built directly from official public plant registries: Germany (Bundesnetzagentur MaStR) and France (ODRE Registre National), plus live SMARD day-ahead prices.
-            </p>
-          </article>
+            <h3>Post-Subsidy Asset Registry</h3>
+            <p>Track 2004–2012 wind &amp; solar plants rolling off EEG and OA/CRE tariffs across Germany and France.</p>
+            <span class="card-link">View use case</span>
+          </a>
 
-          <article class="pillar">
+          <a href="/ppa-calculator" class="usecase-card">
             <span class="pillar-index mono">02</span>
-            <h3>Live Grid Connections</h3>
-            <p>
-              Every 2005–2012 wind or solar park already holds an active grid hookup — the fastest route for repowering or battery co-location.
-            </p>
-          </article>
+            <h3>Sub-10 MW PPA Valuation</h3>
+            <p>Benchmark fair-value PPA pricing using live SMARD baseload prices, capture discounts, and balancing costs.</p>
+            <span class="card-link">View use case</span>
+          </a>
 
-          <article class="pillar">
+          <a href="/curtailment-audit" class="usecase-card">
             <span class="pillar-index mono">03</span>
-            <h3>Direct CSV Exports</h3>
-            <p>
-              Filter by expiry year, capacity, region, and operator, then export clean spreadsheets without a five-figure enterprise subscription.
-            </p>
-          </article>
+            <h3>Curtailment &amp; Negative-Price Audit</h3>
+            <p>Quantify revenue lost to negative wholesale hours and verify DSO curtailment payouts independently.</p>
+            <span class="card-link">View use case</span>
+          </a>
+
+          <a href="/bess-siting" class="usecase-card">
+            <span class="pillar-index mono">04</span>
+            <h3>Brownfield BESS Co-Location</h3>
+            <p>Bypass 3–5 year grid queues by co-locating batteries on existing aging wind and solar grid hookups.</p>
+            <span class="card-link">View use case</span>
+          </a>
         </div>
       </div>
     </section>

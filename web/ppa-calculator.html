@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sub-10 MW EU PPA &amp; Post-Subsidy Valuation — Greez</title>
+  <meta name="description" content="Transparent fair-value PPA pricing benchmarks for 0.5–50 MW European wind and solar assets using live SMARD trailing 12-month day-ahead prices." />
+  <link rel="canonical" href="https://greez.eu/ppa-calculator" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://greez.eu/ppa-calculator" />
+  <meta property="og:title" content="Sub-10 MW EU PPA Valuation — Greez" />
+  <meta property="og:description" content="Benchmark fair PPA pricing vs. merchant spot and BESS uplift across DE-LU, FR, NL, IT, BE, and AT." />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="/" class="brand" aria-label="Greez Home">
+        <svg class="brand-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <rect width="32" height="32" rx="7" fill="#14452F"/>
+          <path d="M22.5 11.4A8 8 0 1 0 23.8 17.5H16.5" stroke="#FFFFFF" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="brand-name">Greez</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="/post-subsidy">Post-Subsidy</a>
+        <a href="/#ppa">Live Calculator</a>
+        <a href="/curtailment-audit">Curtailment Audit</a>
+        <a href="/bess-siting">BESS Siting</a>
+      </nav>
+      <a href="#request" class="nav-action">Request Access</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-inner">
+        <p class="section-label">Use Case 02 · Sub-10 MW PPA Pricing</p>
+        <h1>Fair PPA pricing for mid-size European renewable assets.</h1>
+        <p class="hero-lead">
+          Utility-scale desks pay €30k+/year for PPA pricing terminals. Greez gives sub-10 MW owners, municipalities, and SME buyers transparent price build-ups anchored to live SMARD wholesale data.
+        </p>
+        <div class="hero-actions">
+          <a href="/#ppa" class="btn btn-primary">Open Live Calculator</a>
+          <a href="#request" class="btn btn-secondary">Request Custom Benchmark</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-tinted border-top">
+      <div class="container">
+        <div class="stat-strip">
+          <div class="stat-box">
+            <span>DE-LU Trailing 12m</span>
+            <strong class="mono" data-live-stat="de_base">€129.6/MWh</strong>
+          </div>
+          <div class="stat-box">
+            <span>FR Trailing 12m</span>
+            <strong class="mono" data-live-stat="fr_base">€106.4/MWh</strong>
+          </div>
+          <div class="stat-box">
+            <span>NL Trailing 12m</span>
+            <strong class="mono" data-live-stat="nl_base">€110.1/MWh</strong>
+          </div>
+          <div class="stat-box">
+            <span>IT-North Trailing 12m</span>
+            <strong class="mono" data-live-stat="it_base">€166.4/MWh</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section border-top">
+      <div class="container">
+        <div class="section-head">
+          <p class="section-label">Methodology</p>
+          <h2>Every euro of the PPA discount shown plainly.</h2>
+        </div>
+        <div class="pillars-grid">
+          <article class="pillar">
+            <span class="pillar-index mono">01</span>
+            <h3>Live Baseload &amp; Capture</h3>
+            <p>Anchored to trailing 12-month hourly SMARD day-ahead prices with solar and wind cannibalization discounts by bidding zone.</p>
+          </article>
+          <article class="pillar">
+            <span class="pillar-index mono">02</span>
+            <h3>Sub-10 MW Market Rules</h3>
+            <p>Accounts for balancing and sleeving friction, Pay-as-Produced vs. Baseload structures, and France’s sub-10 MW balancing exemption.</p>
+          </article>
+          <article class="pillar">
+            <span class="pillar-index mono">03</span>
+            <h3>PPA vs. Spot vs. BESS</h3>
+            <p>Side-by-side annual revenue comparison so asset owners can weigh a fixed PPA against merchant exposure or adding a battery.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="request" class="section section-tinted border-top">
+      <div class="container contact-layout">
+        <div>
+          <p class="section-label">Custom Valuation</p>
+          <h2>Need an asset-specific PPA benchmark?</h2>
+          <p class="muted-text">
+            Leave your email and asset size/country to get notified when site-specific hourly PVSyst / wind-profile valuation launches.
+          </p>
+        </div>
+        <form class="notify-form" id="notify-form" data-use-case="ppa-valuation" novalidate>
+          <div class="form-stack">
+            <label for="email-input" class="sr-only">Work email</label>
+            <input id="email-input" type="email" placeholder="name@company.eu" autocomplete="email" required />
+            <label for="note-input" class="sr-only">Asset details (optional)</label>
+            <input id="note-input" type="text" placeholder="Optional: e.g. 4 MW solar in FR, 5-year PaP PPA" />
+            <button type="submit" class="btn btn-primary">Request Early Access</button>
+          </div>
+          <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer border-top">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <a href="/" class="brand-name-sm">Greez</a>
+        <span class="footer-sep">/</span>
+        <span>Sub-10 MW PPA Valuation</span>
+      </div>
+      <div class="footer-meta">
+        <a href="/">Home</a>
+        <span class="footer-sep">·</span>
+        <span>&copy; 2026</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/usecase.js"></script>
+</body>
+</html>

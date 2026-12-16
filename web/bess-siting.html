@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Brownfield BESS Co-Location &amp; Grid Connection Finder — Greez</title>
+  <meta name="description" content="Bypass 3–5 year European grid queues by finding aging wind and solar sites with live grid connections ready for battery storage co-location." />
+  <link rel="canonical" href="https://greez.eu/bess-siting" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://greez.eu/bess-siting" />
+  <meta property="og:title" content="Brownfield BESS Co-Location Finder — Greez" />
+  <meta property="og:description" content="Locate existing German and French wind &amp; solar grid hookups suited for co-located battery energy storage." />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="/" class="brand" aria-label="Greez Home">
+        <svg class="brand-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <rect width="32" height="32" rx="7" fill="#14452F"/>
+          <path d="M22.5 11.4A8 8 0 1 0 23.8 17.5H16.5" stroke="#FFFFFF" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="brand-name">Greez</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="/post-subsidy">Post-Subsidy</a>
+        <a href="/ppa-calculator">PPA Valuation</a>
+        <a href="/curtailment-audit">Curtailment Audit</a>
+        <a href="/bess-siting">BESS Siting</a>
+      </nav>
+      <a href="#request" class="nav-action">Request Shortlist</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-inner">
+        <p class="section-label">Use Case 04 · Brownfield BESS Siting</p>
+        <h1>Skip 5-year grid queues with existing wind and solar hookups.</h1>
+        <p class="hero-lead">
+          Greenfield substations across Europe are congested for years. Co-locating battery storage behind an aging 2004–2012 wind or solar plant unlocks an existing medium- or high-voltage connection immediately.
+        </p>
+        <div class="hero-actions">
+          <a href="#request" class="btn btn-primary">Request BESS Site Shortlist</a>
+          <a href="/#explorer" class="btn btn-secondary">Browse Live Sites</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-tinted border-top">
+      <div class="container">
+        <div class="stat-strip">
+          <div class="stat-box">
+            <span>Live Sites Tracked</span>
+            <strong class="mono" data-live-stat="total_assets">577</strong>
+          </div>
+          <div class="stat-box">
+            <span>Existing Grid MW</span>
+            <strong class="mono" data-live-stat="total_mw">3,825 MW</strong>
+          </div>
+          <div class="stat-box">
+            <span>DE-LU Neg. Hours</span>
+            <strong class="mono" data-live-stat="de_neg">462 hrs</strong>
+          </div>
+          <div class="stat-box">
+            <span>FR Neg. Hours</span>
+            <strong class="mono" data-live-stat="fr_neg">517 hrs</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section border-top">
+      <div class="container">
+        <div class="section-head">
+          <p class="section-label">Why Brownfield</p>
+          <h2>Built for BESS developers, integrators, and infrastructure funds.</h2>
+        </div>
+        <div class="pillars-grid">
+          <article class="pillar">
+            <span class="pillar-index mono">01</span>
+            <h3>Verified Grid Operators</h3>
+            <p>Every site includes its registered DSO / TSO, voltage tier, and French <em>poste source</em> substation directly from MaStR and ODRE.</p>
+          </article>
+          <article class="pillar">
+            <span class="pillar-index mono">02</span>
+            <h3>BESS Anti-Join Filtering</h3>
+            <p>Screen specifically for commercial solar and wind operators that do not yet have a registered battery on site.</p>
+          </article>
+          <article class="pillar">
+            <span class="pillar-index mono">03</span>
+            <h3>Motivated Sellers &amp; Partners</h3>
+            <p>Plants approaching subsidy expiry face spot volatility and negative-price erosion — making owners open to storage co-location.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="request" class="section section-tinted border-top">
+      <div class="container contact-layout">
+        <div>
+          <p class="section-label">Request Shortlist</p>
+          <h2>Get a BESS co-location target list.</h2>
+          <p class="muted-text">
+            Tell us your target country, minimum MW, and voltage tier — we will send a tailored shortlist from official registries.
+          </p>
+        </div>
+        <form class="notify-form" id="notify-form" data-use-case="bess-siting" novalidate>
+          <div class="form-stack">
+            <label for="email-input" class="sr-only">Work email</label>
+            <input id="email-input" type="email" placeholder="name@company.eu" autocomplete="email" required />
+            <label for="note-input" class="sr-only">Target criteria (optional)</label>
+            <input id="note-input" type="text" placeholder="Optional: e.g. DE 110 kV wind parks without BESS" />
+            <button type="submit" class="btn btn-primary">Request Shortlist</button>
+          </div>
+          <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer border-top">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <a href="/" class="brand-name-sm">Greez</a>
+        <span class="footer-sep">/</span>
+        <span>Brownfield BESS Siting</span>
+      </div>
+      <div class="footer-meta">
+        <a href="/">Home</a>
+        <span class="footer-sep">·</span>
+        <span>&copy; 2026</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/usecase.js"></script>
+</body>
+</html>

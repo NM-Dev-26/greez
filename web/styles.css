@@ -735,6 +735,112 @@ h2 {
   color: var(--green-800);
 }
 
+/* Use Cases Grid & Subpages
+   -------------------------------------------------------------------------- */
+
+.usecase-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  border-top: 1px solid var(--border);
+  border-left: 1px solid var(--border);
+}
+
+.usecase-card {
+  display: flex;
+  flex-direction: column;
+  padding: 28px;
+  background: var(--bg);
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  transition: background-color 0.14s ease;
+}
+
+.usecase-card:hover {
+  background: var(--bg-subtle);
+}
+
+.usecase-card h3 {
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 8px;
+}
+
+.usecase-card p {
+  font-size: 0.92rem;
+  color: var(--ink-secondary);
+  line-height: 1.6;
+  flex: 1;
+}
+
+.card-link {
+  margin-top: 16px;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--green-800);
+}
+
+.stat-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-top: 1px solid var(--border);
+  border-left: 1px solid var(--border);
+  background: var(--bg);
+}
+
+.stat-box {
+  padding: 20px 22px;
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+.stat-box span {
+  display: block;
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-muted);
+}
+
+.stat-box strong {
+  display: block;
+  margin-top: 6px;
+  font-size: 1.45rem;
+  font-weight: 500;
+  color: var(--green-800);
+}
+
+.form-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.form-stack input {
+  width: 100%;
+  height: 42px;
+  padding: 0 14px;
+  font-size: 0.92rem;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+}
+
+.form-stack input::placeholder {
+  color: var(--ink-muted);
+}
+
+@media (max-width: 900px) {
+  .usecase-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .stat-strip {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
 /* Pillars
    -------------------------------------------------------------------------- */
 
