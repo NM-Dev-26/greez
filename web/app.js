@@ -13,6 +13,7 @@
     selectedId: null,
     limit: PAGE_STEP,
     view: "table",
+    colorMode: "tech",
   };
 
   let mapInstance = null;
@@ -189,6 +190,13 @@
     markersLayer = L.layerGroup().addTo(mapInstance);
   }
 
+  function getExpiryColor(item) {
+    if (!item.expiry || item.expiry > 2030) return "#8fa399";
+    if (item.expiry <= 2025) return "#9e362a";
+    if (item.expiry <= 2027) return "#c88a1e";
+    return "#14452f";
+  }
+
   function renderMap(rows) {
     ensureMap();
     if (!mapInstance || !markersLayer) return;
@@ -197,7 +205,7 @@
     const coords = [];
     rows.forEach((item) => {
       if (typeof item.lat !== "number" || typeof item.lon !== "number") return;
-      const color = TECH_COLORS[item.tech] || "#14452f";
+      const color = state.colorMode === "expiry" ? getExpiryColor(item) : (TECH_COLORS[item.tech] || "#14452f");
       const radius = Math.max(4, Math.min(11, 3.5 + Math.sqrt(Number(item.mw || 1)) * 0.95));
       const isSelected = item.id === state.selectedId;
 
@@ -329,6 +337,23 @@
     });
   }
 
+  const legendTech = document.getElementById("legend-tech");
+  const legendExpiry = document.getElementById("legend-expiry");
+
+  function setColorMode(mode) {
+    state.colorMode = mode;
+    document.querySelectorAll(".color-mode-btn").forEach((b) => {
+      b.classList.toggle("is-active", b.dataset.colorMode === mode);
+    });
+    if (legendTech) legendTech.hidden = mode !== "tech";
+    if (legendExpiry) legendExpiry.hidden = mode !== "expiry";
+    if (state.view === "map") renderMap(getFiltered());
+  }
+
+  document.querySelectorAll(".color-mode-btn").forEach((btn) => {
+    btn.addEventListener("click", () => setColorMode(btn.dataset.colorMode));
+  });
+
   document.querySelectorAll(".filter-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
       const group = btn.dataset.filter;
@@ -338,6 +363,9 @@
       document.querySelectorAll(`.filter-btn[data-filter="${group}"]`).forEach((b) => {
         b.classList.toggle("is-active", b === btn);
       });
+      if (group === "expiry" && btn.dataset.value !== "ALL") {
+        setColorMode("expiry");
+      }
       render();
     });
   });

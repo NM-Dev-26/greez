@@ -400,33 +400,6 @@ h2 {
   color: #ffffff;
 }
 
-.filter-btn[data-filter="expiry"][data-value="EXPIRED"].is-active {
-  background: #9e362a;
-  color: #ffffff;
-}
-
-.filter-btn[data-filter="expiry"][data-value="2026-2027"].is-active {
-  background: #b57214;
-  color: #ffffff;
-}
-
-.filter-btn[data-filter="expiry"][data-value="2028-2030"].is-active {
-  background: var(--green-800);
-  color: #ffffff;
-}
-
-.filter-btn[data-filter="expiry"][data-value="EXPIRED"]:not(.is-active) {
-  color: #9e362a;
-}
-
-.filter-btn[data-filter="expiry"][data-value="2026-2027"]:not(.is-active) {
-  color: #9a5f0e;
-}
-
-.filter-btn[data-filter="expiry"][data-value="2028-2030"]:not(.is-active) {
-  color: var(--green-800);
-}
-
 .view-btn {
   border: 0;
   background: transparent;
@@ -494,6 +467,56 @@ h2 {
 
 .map-legend .dot-storage {
   background: #6d3b7a;
+}
+
+.map-legend .dot-exp-now {
+  background: #9e362a;
+}
+
+.map-legend .dot-exp-soon {
+  background: #c88a1e;
+}
+
+.map-legend .dot-exp-mid {
+  background: #14452f;
+}
+
+.map-legend .dot-exp-later {
+  background: #8fa399;
+}
+
+.map-color-toggle {
+  display: inline-flex;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--bg);
+}
+
+.color-mode-btn {
+  border: 0;
+  background: transparent;
+  padding: 3px 9px;
+  font-size: 0.74rem;
+  font-weight: 500;
+  color: var(--ink-secondary);
+  cursor: pointer;
+}
+
+.color-mode-btn + .color-mode-btn {
+  border-left: 1px solid var(--border);
+}
+
+.color-mode-btn.is-active {
+  background: var(--green-800);
+  color: #ffffff;
+}
+
+.legend-items {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
 }
 
 .tech-cell {
