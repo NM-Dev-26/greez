@@ -89,19 +89,20 @@
     detailBar.hidden = false;
   }
 
-  // Progressive shade per technology: [expired (<=2025), 2026-2027, 2028-2030, 2031+/active]
+  // Pure monochromatic lightness ramp per tech (locked Hue & Saturation):
+  // [expired (<=2025), 2026-2027, 2028-2030, 2031+/active]
   const TECH_SCALES = {
-    Wind: ["#0b2b1c", "#1b5e3f", "#4c9a73", "#95c4ab"],
-    Solar: ["#8f5104", "#c88a1e", "#e0b24a", "#eed287"],
-    Hydro: ["#0f3959", "#1f5f8b", "#4c8ebb", "#8cb8d6"],
-    Storage: ["#471c54", "#733985", "#9d66ae", "#c39ecf"],
+    Wind: ["hsl(152, 55%, 16%)", "hsl(152, 55%, 28%)", "hsl(152, 55%, 44%)", "hsl(152, 55%, 64%)"],
+    Solar: ["hsl(38, 76%, 28%)", "hsl(38, 76%, 43%)", "hsl(38, 76%, 58%)", "hsl(38, 76%, 74%)"],
+    Hydro: ["hsl(205, 62%, 22%)", "hsl(205, 62%, 35%)", "hsl(205, 62%, 52%)", "hsl(205, 62%, 70%)"],
+    Storage: ["hsl(286, 42%, 24%)", "hsl(286, 42%, 38%)", "hsl(286, 42%, 54%)", "hsl(286, 42%, 72%)"],
   };
 
   const TECH_COLORS = {
-    Wind: "#1b5e3f",
-    Solar: "#c88a1e",
-    Hydro: "#1f5f8b",
-    Storage: "#733985",
+    Wind: "hsl(152, 55%, 28%)",
+    Solar: "hsl(38, 76%, 43%)",
+    Hydro: "hsl(205, 62%, 35%)",
+    Storage: "hsl(286, 42%, 38%)",
   };
 
   function getProgressiveColor(item) {
@@ -223,7 +224,7 @@
         color: isSelected ? "#111814" : "#ffffff",
         weight: isSelected ? 2 : 1,
         fillColor: color,
-        fillOpacity: isSelected ? 0.96 : 0.82,
+        fillOpacity: 0.96,
       });
 
       marker.bindPopup(`

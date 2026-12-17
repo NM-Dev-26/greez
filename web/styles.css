@@ -454,19 +454,19 @@ h2 {
 }
 
 .map-legend .dot-wind {
-  background: #1b5e3f;
+  background: hsl(152, 55%, 28%);
 }
 
 .map-legend .dot-solar {
-  background: #c88a1e;
+  background: hsl(38, 76%, 43%);
 }
 
 .map-legend .dot-hydro {
-  background: #1f5f8b;
+  background: hsl(205, 62%, 35%);
 }
 
 .map-legend .dot-storage {
-  background: #733985;
+  background: hsl(286, 42%, 38%);
 }
 
 .map-legend .dot-exp-now {
